@@ -1,0 +1,83 @@
+name: Bug report
+description: Report a problem so we can fix it.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Don't post your real tracking numbers or screenshots that show them, or details of your packages such as addresses, names or lockers. If we need a number, we'll ask you to email it to contact.sgsoftware@gmail.com.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Please confirm the following
+      options:
+        - label: I checked [the current issues](https://github.com/spgrvl/package-tracker-app/issues) for duplicate problems
+          required: true
+        - label: This issue doesn't contain my real tracking numbers or package details
+          required: true
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+      placeholder: My ACS package shows "Delivered", but it's still waiting at a locker.
+    validations:
+      required: true
+  - type: input
+    id: carrier
+    attributes:
+      label: Courier or store
+      description: Which courier or store is the package with, if the bug is about a package?
+      placeholder: ACS Courier
+    validations:
+      required: false
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: To reproduce
+      description: "Steps to reproduce the behavior:"
+      placeholder: |
+        1. Add a package from '...'
+        2. Tap '...'
+        3. See error
+      value: "1. "
+    validations:
+      required: false
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen? For a wrong status, paste the status text the courier's own website shows.
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: If applicable, add screenshots. Hide tracking numbers and personal details first.
+    validations:
+      required: false
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      description: The app version, shown at the bottom of Settings.
+      placeholder: 2.6.0 from Google Play
+    validations:
+      required: true
+  - type: input
+    id: smartphone
+    attributes:
+      label: Phone
+      description: The phone model and Android version.
+      placeholder: Google Pixel 8, Android 16
+    validations:
+      required: false
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Add any other context about the problem here.
+    validations:
+      required: false
