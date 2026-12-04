@@ -1,0 +1,6 @@
+• Redesigned app with Active/Completed tabs, courier logos and a timeline of updates
+• New couriers: Clever Point, Diakinisis and Aiolos Courier, plus orders from e-shop.gr and Plaisio
+• Parcels handed to another courier (e.g. ACS → Skroutz Last Mile) now show in one timeline
+• Returned, failed or cancelled packages now stand out
+• Fixed Geniki and Speedex tracking
+• Support for Android 17 and improvements under the hood
