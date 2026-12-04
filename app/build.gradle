@@ -33,6 +33,45 @@ android {
     }
 }
 
+/**
+ * Copies the Play Store release notes (fastlane/metadata/android/<locale>/changelogs/<version code>.txt) into the
+ * app as assets whatsnew/<language>/<version code>.txt, so the app can show them after an update, offline.
+ * Notes not yet released (changelogs/unreleased.txt) aren't copied.
+ */
+abstract class WhatsNewAssetsTask extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getMetadataDir()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void copy() {
+        File out = outputDir.get().asFile
+        out.deleteDir()
+        metadataDir.get().asFile.listFiles()?.each { File locale ->
+            String language = locale.name.split('-')[0]
+            new File(locale, 'changelogs').listFiles()?.findAll { it.name ==~ /\d+\.txt/ }?.each { File notes ->
+                File target = new File(out, "whatsnew/$language/${notes.name}")
+                target.parentFile.mkdirs()
+                target.bytes = notes.bytes
+            }
+        }
+    }
+}
+
+def whatsNewAssets = tasks.register('whatsNewAssets', WhatsNewAssetsTask) {
+    metadataDir = rootProject.layout.projectDirectory.dir('fastlane/metadata/android')
+    outputDir = layout.buildDirectory.dir('generated/whatsnew')
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(whatsNewAssets) { WhatsNewAssetsTask task -> task.outputDir }
+    }
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.core:core:1.19.1'
