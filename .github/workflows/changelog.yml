@@ -1,0 +1,41 @@
+name: Release notes
+
+# Checks the Play release notes in fastlane/metadata: every file exists in both languages and fits
+# Play's limit of 500 characters per language.
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  check_release_notes:
+    runs-on: ubuntu-latest
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Checkout GIT
+        uses: actions/checkout@v7
+
+      - name: Check the release notes
+        run: |
+          dir=fastlane/metadata/android
+          failed=0
+          en=$(ls "$dir/en-US/changelogs" 2>/dev/null | sort)
+          el=$(ls "$dir/el-GR/changelogs" 2>/dev/null | sort)
+          for name in $(printf '%s\n%s\n' "$en" "$el" | sort -u); do
+            for lang in en-US el-GR; do
+              file="$dir/$lang/changelogs/$name"
+              if [ ! -f "$file" ]; then
+                echo "::error file=$file::Missing: release notes are written in both languages"
+                failed=1
+                continue
+              fi
+              length=$(tr -d '\r' < "$file" | wc -m)
+              if [ "$length" -gt 500 ]; then
+                echo "::error file=$file::$length characters, Play allows 500"
+                failed=1
+              fi
+            done
+          done
+          exit $failed
