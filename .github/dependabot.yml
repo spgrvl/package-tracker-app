@@ -1,0 +1,38 @@
+# Configuration options:
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+    registries:
+      - google
+      - maven-central
+    open-pull-requests-limit: 10
+    groups:
+      gradle:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+registries:
+  google:
+    type: maven-repository
+    url: "https://maven.google.com/"
+  maven-central:
+    type: maven-repository
+    url: "https://repo.maven.apache.org/maven2"
