@@ -61,6 +61,7 @@
     </plurals>
     <string name="days_since">Days since</string>
     <string name="delatolas">Delatolas</string>
+    <string name="dhl">DHL Express</string>
     <string name="diakinisis">Diakinisis</string>
     <string name="diakinisis_registered">Your order has been registered and we are waiting for the sender to prepare your shipment.</string>
     <string name="diakinisis_picked">Your order has been picked.</string>
@@ -283,6 +284,7 @@
         <item>ανάθεση στον οδηγό</item>
         <item>assigned to a driver</item>
         <item>ανάθεση σε οδηγό</item>
+        <item>εκτιμώμενη παράδοση</item>
     </string-array>
     <string-array name="status_keywords_problem" translatable="false">
         <item>canceled</item>
@@ -313,6 +315,8 @@
         <item>λάθος διεύθυνση</item>
         <item>ελλιπ</item>
         <item>παράδοση στον αποστολέα</item>
+        <item>shipment is on hold</item>
+        <item>delivery attempted</item>
     </string-array>
     <string-array name="theme_pref_entries">
         <item>System\'s theme</item>

@@ -248,6 +248,10 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
                     case "packMan":
                         url = "https://pack-man.gr/t/" + tracking;
                         break;
+                    case "dhl":
+                        url = UpdateTrackingDetails.dhlTrackingUrl(tracking,
+                                getResources().getConfiguration().getLocales().get(0).getLanguage().equals("el") ? "el" : "en");
+                        break;
                     case "plaisio":
                     case "plaisioAiolos":
                     case "plaisioBoxNow":

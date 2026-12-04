@@ -883,6 +883,59 @@ public class UpdateTrackingDetailsTest {
         assertTrue(UpdateTrackingDetails.parseEltaCourier("{\"status\":0}", "SE000000000GR").isEmpty());
     }
 
+    // --- DHL Express ---
+
+    private static String dhlEvent(String date, String time, String status, String location) throws Exception {
+        return new org.json.JSONObject().put("date", date).put("time", time).put("status", status)
+                .put("location", location).toString();
+    }
+
+    @Test
+    public void dhlEnglishEventsInTheDeviceTimeZone() throws Exception {
+        String json = "{\"state\":\"ok\",\"tracking\":\"1234567890\",\"events\":["
+                + dhlEvent("December 2, 2026", "9:15 AM (UTC +02:00)", "Delivered", "PATRAS - GREECE") + ","
+                + dhlEvent("December 1, 2026", "11:40 PM (UTC +01:00)", "Departed Facility in LEIPZIG - GERMANY", "LEIPZIG - GERMANY") + ","
+                + dhlEvent("December 1, 2026", "12:05 PM (UTC)", "Shipment information received", "LONDON - UK") + "]}";
+        assertEquals(Arrays.asList(
+                "Delivered | PATRAS - GREECE | 02/12/2026 09:15",
+                "Departed Facility in LEIPZIG - GERMANY | LEIPZIG - GERMANY | 02/12/2026 00:40",
+                "Shipment information received | LONDON - UK | 01/12/2026 14:05"),
+                statuses(UpdateTrackingDetails.parseDhl(json)));
+    }
+
+    @Test
+    public void dhlGreekEvents() throws Exception {
+        String json = "{\"state\":\"ok\",\"tracking\":\"1234567890\",\"events\":["
+                + dhlEvent("15 Μαΐου 2026", "12:30 μ.μ. (UTC +03:00)", "Η αποστολή έχει παραδοθεί", "ΠΑΤΡΑ - ΕΛΛΑΔΑ") + ","
+                + dhlEvent("14 Μαΐου 2026", "12:10 π.μ. (UTC +03:00)", "Η αποστολή είναι σε διαμετακόμιση", "ΑΘΗΝΑ - ΕΛΛΑΔΑ") + "]}";
+        assertEquals(Arrays.asList(
+                "Η αποστολή έχει παραδοθεί | ΠΑΤΡΑ - ΕΛΛΑΔΑ | 15/05/2026 12:30",
+                "Η αποστολή είναι σε διαμετακόμιση | ΑΘΗΝΑ - ΕΛΛΑΔΑ | 14/05/2026 00:10"),
+                statuses(UpdateTrackingDetails.parseDhl(json)));
+    }
+
+    @Test
+    public void dhlUnknownTimesAreShownAsGiven() throws Exception {
+        String json = "{\"state\":\"ok\",\"tracking\":\"1234567890\",\"events\":["
+                + dhlEvent("2026-12-02", "09:15", "Delivered", "") + "]}";
+        assertEquals(Arrays.asList("Delivered |  | 2026-12-02 09:15"), statuses(UpdateTrackingDetails.parseDhl(json)));
+    }
+
+    @Test
+    public void dhlPagesWithoutTheShipmentGiveNoDetails() throws Exception {
+        assertTrue(UpdateTrackingDetails.parseDhl("{\"state\":\"notfound\"}").isEmpty());
+        assertTrue(UpdateTrackingDetails.parseDhl("{\"state\":\"blocked\"}").isEmpty());
+        assertTrue(UpdateTrackingDetails.parseDhl("{\"state\":\"ok\",\"events\":[]}").isEmpty());
+    }
+
+    @Test
+    public void dhlTrackingUrlFollowsTheLanguage() {
+        assertEquals("https://www.dhl.com/gr-el/home/tracking.html?submit=1&tracking-id=1234567890",
+                UpdateTrackingDetails.dhlTrackingUrl("1234567890", "el"));
+        assertEquals("https://www.dhl.com/gr-en/home/tracking.html?submit=1&tracking-id=1234567890",
+                UpdateTrackingDetails.dhlTrackingUrl("1234567890", "en"));
+    }
+
     // --- ACS handed over to Skroutz Last Mile ---
 
     private static List<TrackingDetailsModel> acsHandedToSkroutz() {

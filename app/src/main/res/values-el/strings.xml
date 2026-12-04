@@ -62,6 +62,7 @@
     </plurals>
     <string name="days_since">Ημέρες από</string>
     <string name="delatolas">Delatolas</string>
+    <string name="dhl">DHL Express</string>
     <string name="diakinisis">Διακίνησις</string>
     <string name="diakinisis_registered">Καταχωρήθηκε η εντολή σας και περιμένουμε τον αποστολέα να ετοιμάσει την αποστολή σας.</string>
     <string name="diakinisis_picked">Ολοκλήρωση Picking.</string>

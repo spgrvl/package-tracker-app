@@ -22,9 +22,12 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -62,6 +65,9 @@ public class UpdateTrackingDetails {
     private String tracking;
     // {courier, tracking number} a Plaisio order was handed to, set by trackPlaisio()
     private String[] plaisioCourier;
+    // The details DHL's page gave while detecting the carrier, so that it isn't loaded twice
+    private String dhlDetailsTracking;
+    private ArrayList<TrackingDetailsModel> dhlDetails;
     public static final String PREF_NOTIF = "pref_notif";
     public static final String PREF_LANGUAGE = "pref_language";
     public static final String eltaTrackingRegex = "^[a-zA-Z]{2}[0-9]{9}[a-zA-Z]{2}$";
@@ -678,6 +684,110 @@ public class UpdateTrackingDetails {
         }
         Collections.reverse(detailsList);
         return detailsList;
+    }
+
+    private ArrayList<TrackingDetailsModel> trackDhl() {
+        if (tracking.equals(dhlDetailsTracking)) {
+            dhlDetailsTracking = null;
+            return dhlDetails;
+        }
+        String json = DhlPageReader.read(context, dhlTrackingUrl(tracking, detailsLanguage()), tracking);
+        if (json != null) {
+            try {
+                return parseDhl(json);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    /** DHL's public tracking page, in Greek ("el") or English ("en"). */
+    static String dhlTrackingUrl(String tracking, String lang) {
+        try {
+            tracking = URLEncoder.encode(tracking, "UTF-8");
+        } catch (UnsupportedEncodingException ignored) {
+            // UTF-8 is always supported
+        }
+        return "https://www.dhl.com/gr-" + lang + "/home/tracking.html?submit=1&tracking-id=" + tracking;
+    }
+
+    /**
+     * Turns the result DhlPageReader read from DHL's tracking page into details, newest first as
+     * the page lists them. Returns an empty list unless the page found the shipment.
+     */
+    static ArrayList<TrackingDetailsModel> parseDhl(String json) throws JSONException {
+        ArrayList<TrackingDetailsModel> detailsList = new ArrayList<>();
+        JSONObject result = new JSONObject(json);
+        JSONArray events = result.optJSONArray("events");
+        if (!"ok".equals(result.optString("state")) || events == null) {
+            return detailsList;
+        }
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.getJSONObject(i);
+            String status = event.optString("status").trim();
+            if (status.isEmpty()) {
+                continue;
+            }
+            String date = event.optString("date").trim();
+            String time = event.optString("time").trim();
+            String datetime = dhlDisplayTime(date, time);
+            detailsList.add(new TrackingDetailsModel(status, event.optString("location").trim(),
+                    datetime != null ? datetime : (date + " " + time).trim()));
+        }
+        return detailsList;
+    }
+
+    private static final String[] ENGLISH_MONTHS = {"january", "february", "march", "april", "may", "june",
+            "july", "august", "september", "october", "november", "december"};
+    // As normalised by PackageStatus.normalize(), e.g. "Δεκεμβρίου" → "δεκεμβριου"
+    private static final String[] GREEK_MONTHS = {"ιανουαριου", "φεβρουαριου", "μαρτιου", "απριλιου", "μαιου",
+            "ιουνιου", "ιουλιου", "αυγουστου", "σεπτεμβριου", "οκτωβριου", "νοεμβριου", "δεκεμβριου"};
+    private static final Pattern DHL_ENGLISH_DATE = Pattern.compile("^(\\p{L}+) (\\d{1,2}), (\\d{4})$");
+    private static final Pattern DHL_GREEK_DATE = Pattern.compile("^(\\d{1,2}) (\\p{L}+) (\\d{4})$");
+    private static final Pattern DHL_TIME = Pattern.compile(
+            "^(\\d{1,2}):(\\d{2})\\s*(am|pm|π\\.μ\\.|μ\\.μ\\.)?\\s*(?:\\(utc\\s*(?:([+-])(\\d{1,2}):(\\d{2}))?\\))?$");
+
+    /**
+     * DHL's event date and time, e.g. "December 4, 2026" and "3:03 PM (UTC +02:00)", or in Greek
+     * "4 Δεκεμβρίου 2026" and "3:03 μ.μ. (UTC +02:00)", in the device's time zone. Null if they
+     * aren't in a known form.
+     */
+    static String dhlDisplayTime(String date, String time) {
+        String normalizedDate = PackageStatus.normalize(date.replaceAll("\\s+", " "));
+        int day, month, year;
+        Matcher english = DHL_ENGLISH_DATE.matcher(normalizedDate);
+        Matcher greek = DHL_GREEK_DATE.matcher(normalizedDate);
+        if (english.find()) {
+            month = Arrays.asList(ENGLISH_MONTHS).indexOf(english.group(1));
+            day = Integer.parseInt(english.group(2));
+            year = Integer.parseInt(english.group(3));
+        } else if (greek.find()) {
+            month = Arrays.asList(GREEK_MONTHS).indexOf(greek.group(2));
+            day = Integer.parseInt(greek.group(1));
+            year = Integer.parseInt(greek.group(3));
+        } else {
+            return null;
+        }
+        Matcher clock = DHL_TIME.matcher(PackageStatus.normalize(time.replaceAll("\\s+", " ")));
+        if (month < 0 || !clock.find()) {
+            return null;
+        }
+        int hour = Integer.parseInt(clock.group(1));
+        String meridiem = clock.group(3);
+        if (meridiem != null) {
+            boolean afternoon = meridiem.equals("pm") || meridiem.equals("μ.μ.");
+            hour = hour % 12 + (afternoon ? 12 : 0);
+        }
+        // Each event is shown in its own place's time zone; without one, the device's is assumed
+        TimeZone zone = clock.group(4) != null
+                ? TimeZone.getTimeZone(String.format(Locale.ROOT, "GMT%s%02d:%s", clock.group(4),
+                Integer.parseInt(clock.group(5)), clock.group(6)))
+                : time.toLowerCase(Locale.ROOT).contains("utc") ? TimeZone.getTimeZone("UTC") : TimeZone.getDefault();
+        Calendar calendar = Calendar.getInstance(zone, Locale.ROOT);
+        calendar.clear();
+        calendar.set(year, month, day, hour, Integer.parseInt(clock.group(2)));
+        return new SimpleDateFormat(DISPLAY_DATE_FORMAT, Locale.ENGLISH).format(calendar.getTime());
     }
 
     private ArrayList<TrackingDetailsModel> trackDiakinisis() {
@@ -1586,7 +1696,7 @@ public class UpdateTrackingDetails {
     }
 
     private String acsOrGenikiOrBoxNow() {
-        // determine if tracking belongs to ACS, Geniki, BoxNow, Diakinisis or Aiolos
+        // determine if tracking belongs to ACS, Geniki, BoxNow, Diakinisis, Aiolos or DHL Express
         String carrier;
         ArrayList<TrackingDetailsModel> detailsList;
 
@@ -1605,6 +1715,10 @@ public class UpdateTrackingDetails {
                     carrier = "diakinisis";
                 } else if (!trackAiolos().isEmpty()) {
                     carrier = "aiolos";
+                } else if (!(dhlDetails = trackDhl()).isEmpty()) {
+                    // Asked last: DHL's page takes a while to load
+                    dhlDetailsTracking = tracking;
+                    carrier = "dhl";
                 } else {
                     carrier = null;
                 }
@@ -1746,6 +1860,9 @@ public class UpdateTrackingDetails {
                         break;
                     case "packMan":
                         detailsList = trackPackMan();
+                        break;
+                    case "dhl":
+                        detailsList = trackDhl();
                         break;
                 }
             }

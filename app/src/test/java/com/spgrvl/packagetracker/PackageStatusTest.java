@@ -221,6 +221,19 @@ public class PackageStatusTest {
     }
 
     @Test
+    public void dhlStatuses() {
+        assertEquals(PackageStatus.DELIVERED, active("Delivered"));
+        assertEquals(PackageStatus.OUT_FOR_DELIVERY, active("Shipment is out with courier for delivery"));
+        // DHL's Greek wording of the same status
+        assertEquals(PackageStatus.OUT_FOR_DELIVERY, active("ΕΚΤΙΜΩΜΕΝΗ ΠΑΡΑΔΟΣΗ"));
+        assertEquals(PackageStatus.ISSUE, active("Shipment is on hold"));
+        assertEquals(PackageStatus.ISSUE, active("Delivery attempted; recipient not home"));
+        assertEquals(PackageStatus.IN_TRANSIT, active("Shipment information received"));
+        assertEquals(PackageStatus.IN_TRANSIT, active("Payment is received and recorded for shipment related fees"));
+        assertEquals(PackageStatus.IN_TRANSIT, active("Arrived at DHL Sort Facility LEIPZIG - GERMANY"));
+    }
+
+    @Test
     public void normalizeIgnoresCaseAccentsAndFinalSigma() {
         assertEquals("παραδοθηκε", PackageStatus.normalize("ΠΑΡΑΔΌΘΗΚΕ"));
         assertEquals("προσ παραδοση", PackageStatus.normalize("Προς Παράδοση"));

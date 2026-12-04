@@ -23,7 +23,7 @@ final class Carriers {
     // Combined carriers (e.g. acsSkroutzLastMile, plaisioBoxNow) are results of tracking, not choices.
     static final String[] KEYS = {
             "acs", "aiolos", "bizCourier", "boxNow", "cleverPoint", "cometHellas", "courierCenter", "delatolas",
-            "diakinisis", "easyMail", "elta", "eshop", "geniki", "ikea", "packMan", "plaisio", "skroutzLastMile", "speedex"};
+            "dhl", "diakinisis", "easyMail", "elta", "eshop", "geniki", "ikea", "packMan", "plaisio", "skroutzLastMile", "speedex"};
 
     private Carriers() {
     }
@@ -167,6 +167,7 @@ final class Carriers {
             case "cometHellas":     return R.drawable.ic_carrier_comet_hellas;
             case "courierCenter":   return R.drawable.ic_carrier_courier_center;
             case "delatolas":       return R.drawable.ic_carrier_delatolas;
+            case "dhl":             return R.drawable.ic_carrier_dhl;
             case "diakinisis":      return R.drawable.ic_carrier_diakinisis;
             case "easyMail":        return R.drawable.ic_carrier_easy_mail;
             case "elta":            return R.drawable.ic_carrier_elta;
