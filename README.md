@@ -1,4 +1,6 @@
-# Greek Package Tracker 
+<p align="right"><b>English</b> · <a href="README.el.md">Ελληνικά</a></p>
+
+# Greek Package Tracker
 
 <div align="center">
   <a href='https://play.google.com/store/apps/details?id=com.spgrvl.packagetracker'>
@@ -18,7 +20,7 @@ Greek Package Tracker is an Android application designed to help users track the
 
 ## Features
 
-- **Multi-Carrier Support**: Track packages from 16 Greek carriers, plus orders from several e-shops
+- **Multi-Carrier Support**: Track packages from 16 Greek carriers and DHL Express, plus orders from several e-shops
 - **Automatic Carrier Detection**: Just enter the tracking number, the app finds the carrier, or choose it yourself
 - **Courier Hand-offs**: Follow a parcel across carriers in one timeline, e.g. ACS → Skroutz Last Mile or a Plaisio order → its courier
 - **Barcode Scanning**: Quickly add packages by scanning tracking codes
@@ -51,6 +53,7 @@ Greek Package Tracker is an Android application designed to help users track the
 | **Aiolos Courier** | [aioloscourier.gr](https://aioloscourier.gr/) |
 | **Biz Courier** | [bizcourier.eu](https://www.bizcourier.eu/) |
 | **Pack-Man Courier** | [pack-man.gr](https://pack-man.gr/) |
+| **DHL Express** | [dhl.com](https://www.dhl.com/gr-en/home/tracking.html) |
 
 ### Supported Stores
 
@@ -61,6 +64,10 @@ Orders are tracked with their order number on the store's own page. Plaisio orde
 | **Plaisio** | [plaisio.gr](https://www.plaisio.gr/) |
 | **IKEA** | [ikea.gr](https://www.ikea.gr/) |
 | **e-shop.gr** | [e-shop.gr](https://www.e-shop.gr/) |
+
+## Privacy
+
+Your packages stay on your device. The app has no accounts, ads or tracking of its own, and sends a tracking number only to the courier or store that may have the package. The barcode scanner is provided by Google (Google Play services). Details in the [privacy policy](PRIVACY.md).
 
 ## Technical Details
 
@@ -105,7 +112,9 @@ Orders are tracked with their order number on the store's own page. Plaisio orde
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
+Contributions are welcome! See the [contribution guidelines](CONTRIBUTING.md): open pull requests against `develop`, and for major changes, open an issue first to discuss what you would like to change. To ask for a new courier or store, use the [courier request](https://github.com/spgrvl/package-tracker-app/issues/new?template=carrier-request.yml) form.
+
+The Play Store listing texts and release notes, in English and Greek, are in [`fastlane/metadata/android`](fastlane/metadata/android).
 
 ### Development Setup
 
