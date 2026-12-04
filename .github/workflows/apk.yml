@@ -1,0 +1,28 @@
+name: APK
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  assemble_release_apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GIT
+        uses: actions/checkout@v7
+
+      - name: Setup Java SDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+
+      # Checks that the minified, resource-shrunk build compiles. The APK isn't uploaded: it would
+      # be an unofficial public build.
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease

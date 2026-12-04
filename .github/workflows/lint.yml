@@ -1,0 +1,35 @@
+name: Lint
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GIT
+        uses: actions/checkout@v7
+
+      - name: Setup Java SDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+
+      # Fails on errors that aren't in app/lint-baseline.xml; warnings are only reported
+      - name: Lint (release)
+        run: ./gradlew :app:lintRelease
+
+      - name: Upload Lint Release report to GitHub
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-release-report
+          path: app/build/reports/lint-results-release.html
+          retention-days: 14
