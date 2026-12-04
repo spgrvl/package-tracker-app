@@ -27,6 +27,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     namespace = 'com.spgrvl.packagetracker'
+    lint {
+        // Errors that were already there when CI started running lint; new ones fail the build
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 dependencies {
