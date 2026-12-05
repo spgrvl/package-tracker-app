@@ -1781,6 +1781,14 @@ public class UpdateTrackingDetails {
 
     }
 
+    /**
+     * Whether the chosen carrier changed while an update was fetching, so its results must not be
+     * saved. Choosing a carrier, or going back to auto-detect, starts a new update of its own.
+     */
+    static boolean carrierChangedDuringUpdate(String chosenAtStart, String chosenNow) {
+        return !Objects.equals(chosenAtStart, chosenNow);
+    }
+
     protected boolean getWebsite() {
         final boolean[] packageRemoved = {false};
         Thread t = new Thread(() -> {
@@ -1872,6 +1880,12 @@ public class UpdateTrackingDetails {
             if (!tracking.equals(databaseHelper.findTracking(tracking))) {
                 Log.i("UpdateTrackingDetails", "Package " + tracking + " was removed during its update");
                 packageRemoved[0] = true;
+                return;
+            }
+            // The user may have chosen another carrier meanwhile, which starts the package empty
+            // and fetches it again: these results belong to the old carrier
+            if (carrierChangedDuringUpdate(chosenCarrier, databaseHelper.getChosenCarrier(tracking))) {
+                Log.i("UpdateTrackingDetails", "Carrier of " + tracking + " changed during its update");
                 return;
             }
 
