@@ -1,0 +1,55 @@
+name: Courier or store request
+description: Ask for a courier or store the app doesn't track yet.
+title: "[COURIER] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. To add a courier we need a tracking number to test with, but don't post one here unless you're fine with anyone seeing that package's history. You can email it to contact.sgsoftware@gmail.com instead.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Please confirm the following
+      options:
+        - label: I checked [the supported couriers](https://github.com/spgrvl/package-tracker-app#supported-carriers) and [the current issues](https://github.com/spgrvl/package-tracker-app/issues)
+          required: true
+  - type: input
+    id: name
+    attributes:
+      label: Courier or store
+      placeholder: Example Courier
+    validations:
+      required: true
+  - type: input
+    id: tracking-page
+    attributes:
+      label: Tracking page
+      description: The link to the page where you track a package on their website.
+      placeholder: https://www.example.gr/tracking
+    validations:
+      required: true
+  - type: input
+    id: number-format
+    attributes:
+      label: Tracking number format
+      description: What their tracking numbers look like, with made-up digits.
+      placeholder: 10 digits, e.g. 1234567890, or 2 letters + 9 digits + GR
+    validations:
+      required: false
+  - type: dropdown
+    id: sample
+    attributes:
+      label: Can you share a tracking number to test with?
+      options:
+        - I'll email one to contact.sgsoftware@gmail.com
+        - I don't have one right now
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: For example, does the courier hand packages to another courier, or use lockers?
+    validations:
+      required: false

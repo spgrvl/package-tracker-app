@@ -1,0 +1,59 @@
+📦 Track ALL your Greek packages in one powerful app! 🚚
+
+Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracker brings together 15+ Greek carriers, plus orders from e-shops, in one beautiful, easy-to-use interface with automatic updates and notifications.
+
+✨ KEY FEATURES:
+🔎 Automatic Carrier Detection - Just enter the tracking number, the app finds the carrier
+🔗 Courier Hand-offs - Follow a parcel across couriers in one timeline, e.g. ACS → Skroutz Last Mile or a Plaisio order → its courier
+📱 Barcode Scanning - Instantly add packages by scanning tracking codes
+📋 Clipboard Detection - Optionally offers to add a tracking number you copied
+🔄 Auto-Refresh - Background updates keep you informed 24/7
+🔔 Smart Notifications - Get alerted the moment your package status changes
+🚦 Package status at a glance
+📂 Package History - Keep record of your completed deliveries and search all your packages
+💾 Backup & Restore - Move your packages to a new device
+🌙 Dark Mode - Easy on your eyes, day or night
+🇬🇷🇬🇧 Multi-Language - Full support for Greek and English, with Greek-only carrier updates translated
+🎨 Modern Design - Clean, intuitive Material Design interface
+
+📦 SUPPORTED CARRIERS:
+• ELTA & ELTA Courier
+• ACS Courier
+• Geniki Taxydromiki
+• Speedex
+• BoxNow
+• Skroutz Last Mile
+• DHL Express
+• Easy Mail
+• Courier Center
+• Clever Point
+• Comet Hellas
+• Delatolas Courier
+• Diakinisis
+• Aiolos Courier
+• Biz Courier
+• Pack-Man Courier
+
+🛒 SUPPORTED STORES:
+• Plaisio
+• IKEA
+• e-shop.gr
+
+🎯 PERFECT FOR:
+• Online shoppers tracking multiple orders
+• Businesses managing shipments
+• Anyone tired of checking multiple carrier sites and apps
+• Users who want reliable package notifications
+
+💡 HOW IT WORKS:
+1. Add packages manually or scan barcodes with your camera
+2. Get real-time updates automatically in the background
+3. Receive notifications when status changes
+4. View the detailed tracking timeline with one tap
+5. Manage completed deliveries in your history
+
+🆓 COMPLETELY FREE with no ads or hidden costs!
+
+Missing your carrier? Email us at contact.sgsoftware@gmail.com with a tracking number and URL and we'll add it as soon as possible!
+
+Download now and never miss a delivery again! 🎉

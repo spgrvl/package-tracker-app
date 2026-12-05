@@ -1000,4 +1000,18 @@ public class UpdateTrackingDetailsTest {
         assertEquals(2, merged.size());
         assertEquals("ΑΝΑΧΩΡΗΣΗ W50 - SLM ΠΑΤΡΑ", merged.get(0).getStatus());
     }
+
+    @Test
+    public void resultsAreSavedWhenTheChosenCarrierDidNotChange() {
+        assertFalse(UpdateTrackingDetails.carrierChangedDuringUpdate("dhl", "dhl"));
+        assertFalse(UpdateTrackingDetails.carrierChangedDuringUpdate(null, null));
+    }
+
+    @Test
+    public void resultsAreDroppedWhenAnotherCarrierWasChosenMeanwhile() {
+        assertTrue(UpdateTrackingDetails.carrierChangedDuringUpdate("dhl", "packMan"));
+        // Auto-detect to a chosen carrier, and back
+        assertTrue(UpdateTrackingDetails.carrierChangedDuringUpdate(null, "dhl"));
+        assertTrue(UpdateTrackingDetails.carrierChangedDuringUpdate("dhl", null));
+    }
 }

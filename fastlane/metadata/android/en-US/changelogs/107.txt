@@ -1,0 +1,4 @@
+• New courier: Track DHL Express shipments. If the number also belongs to another courier, choose DHL Express for the package
+• What's new: after an update, the app shows what changed
+• Settings: see what changed in every version under Releases, and read the privacy policy
+• Bug fixes and stability improvements

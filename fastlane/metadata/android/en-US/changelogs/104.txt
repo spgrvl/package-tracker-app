@@ -1,0 +1,3 @@
+• Parcels waiting at a Skroutz Point now show as "Out for Delivery" instead of delivered, until you pick them up
+• Dialog buttons are now readable in the dark theme, and all dialogs share the same look
+• Minor fixes
