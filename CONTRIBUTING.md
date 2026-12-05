@@ -24,7 +24,7 @@ git checkout -b fix/short-description
 - For a change users will notice, add a line to `fastlane/metadata/android/en-US/changelogs/unreleased.txt` and `fastlane/metadata/android/el-GR/changelogs/unreleased.txt` (create them if they don't exist). Write it for users, one `• ` bullet per line, in informal Greek (εσύ). Each file must stay within Play's 500 characters.
 - Don't change the version in `app/build.gradle`; the maintainer bumps it.
 - Never commit real tracking numbers, order numbers or anything copied from real packages (events, places, dates, lockers, API responses), in code, tests, comments or commit messages. In tests, use made-up numbers in the courier's format (`SE000000000GR`, `1234567890`) and invented events.
-- Run the unit tests, `./gradlew :app:testDebugUnitTest`, and try the change on a device or emulator, in light and dark theme and in both languages. Also try a release build, `./gradlew :app:assembleRelease`, when you add classes or resources that are only used by name (R8 can remove them).
+- Run the unit tests, `./gradlew :app:testDebugUnitTest`, and try the change on a device or emulator, in light and dark theme and in both languages. Also try a release build when you add classes or resources that are only used by name (R8 can remove them): `./gradlew :app:assembleRelease -PsignWithDebugKey` signs it with the repo's public debug key, so `app/build/outputs/apk/release/app-release.apk` installs next to the debug app.
 
 ### Adding a courier
 

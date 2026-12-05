@@ -24,6 +24,9 @@ for R8 or resource shrinker problems: classes or resources that are only used by
 strings looked up with `getIdentifier()`) must be kept, see `app/src/main/res/raw/keep.xml` and
 `app/proguard-rules.pro`.
 
+Add `-PsignWithDebugKey` to sign it with the public `debug.jks`, so it can be installed on an
+emulator next to the debug app (`com.spgrvl.packagetracker.debug`).
+
 ## Lint
 
 ```
