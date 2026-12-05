@@ -18,6 +18,15 @@
 
 Ο Ανιχνευτής Πακέτων (Greek Package Tracker) είναι μια εφαρμογή για Android που παρακολουθεί τα δέματά σου από πολλές ελληνικές courier σε ένα σημείο. Δεν χρειάζεται πια να ψάχνεις σε διαφορετικές ιστοσελίδες και εφαρμογές: τα βλέπεις όλα μαζί και ειδοποιείσαι για κάθε ενημέρωση.
 
+<p align="center">
+  <img src="fastlane/metadata/android/el-GR/images/phoneScreenshots/01_track_all.png" width="130" alt="Όλα τα δέματά σου σε μια απλή εφαρμογή">
+  <img src="fastlane/metadata/android/el-GR/images/phoneScreenshots/02_timeline.png" width="130" alt="Ξέρεις πάντα πού βρίσκονται τα δέματά σου">
+  <img src="fastlane/metadata/android/el-GR/images/phoneScreenshots/03_notifications.png" width="130" alt="Ειδοποιήσεις σε κάθε βήμα της διαδρομής">
+  <img src="fastlane/metadata/android/el-GR/images/phoneScreenshots/04_add_package.png" width="130" alt="Πρόσθεσε νέα δέματα γρήγορα και εύκολα">
+  <img src="fastlane/metadata/android/el-GR/images/phoneScreenshots/05_organized.png" width="130" alt="Τα παραδομένα δέματα πάντα οργανωμένα">
+  <img src="fastlane/metadata/android/el-GR/images/phoneScreenshots/06_light_dark.png" width="130" alt="Φωτεινό ή σκοτεινό θέμα">
+</p>
+
 ## Λειτουργίες
 
 - **Πολλές courier**: Παρακολούθηση δεμάτων από 16 ελληνικές courier και την DHL Express, καθώς και παραγγελιών από ηλεκτρονικά καταστήματα
@@ -102,7 +111,7 @@ cd package-tracker-app
 
 Οι συνεισφορές είναι ευπρόσδεκτες! Δες τις [οδηγίες συνεισφοράς](CONTRIBUTING.md) (στα αγγλικά): τα pull requests γίνονται προς το `develop`, και για μεγάλες αλλαγές άνοιξε πρώτα ένα issue. Για νέα courier ή κατάστημα, χρησιμοποίησε τη φόρμα [αιτήματος courier](https://github.com/spgrvl/package-tracker-app/issues/new?template=carrier-request.yml).
 
-Τα κείμενα της σελίδας στο Play Store και οι σημειώσεις έκδοσης, σε ελληνικά και αγγλικά, βρίσκονται στο [`fastlane/metadata/android`](fastlane/metadata/android).
+Η σελίδα στο Play Store (κείμενα, στιγμιότυπα και εικονίδιο) και οι σημειώσεις έκδοσης, σε ελληνικά και αγγλικά, βρίσκονται στο [`fastlane/metadata/android`](fastlane/metadata/android).
 
 ## Άδεια
 
