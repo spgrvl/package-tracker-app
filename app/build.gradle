@@ -9,10 +9,21 @@ android {
         applicationId = "com.spgrvl.packagetracker"
         minSdk = 24
         targetSdk = 37
-        versionCode = 105
-        versionName = "2.6.0"
+        versionCode = 106
+        versionName = "2.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // A public key, committed on purpose: debug builds and local release smoke tests are signed the same on
+        // every machine. Play builds are signed with the owner's own key, which is never in the repo.
+        debug {
+            storeFile = rootProject.file('debug.jks')
+            storePassword = 'debug-public'
+            keyAlias = 'debug'
+            keyPassword = 'debug-public'
+        }
     }
 
     buildTypes {
@@ -20,6 +31,18 @@ android {
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            manifestPlaceholders = [appLabel: '@string/app_name']
+            // ./gradlew :app:assembleRelease -PsignWithDebugKey builds a release APK that installs on an emulator
+            if (project.hasProperty('signWithDebugKey')) {
+                signingConfig = signingConfigs.debug
+            }
+        }
+        debug {
+            // Installs next to the release app, with its own data
+            applicationIdSuffix = '.debug'
+            // -PstoreName keeps the store name, for screenshots where it shows (e.g. on notifications)
+            manifestPlaceholders = [appLabel: project.hasProperty('storeName') ? '@string/app_name' : '@string/app_name_debug']
+            signingConfig = signingConfigs.debug
         }
     }
     compileOptions {
@@ -27,6 +50,49 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     namespace = 'com.spgrvl.packagetracker'
+    lint {
+        // Errors that were already there when CI started running lint; new ones fail the build
+        baseline = file("lint-baseline.xml")
+    }
+}
+
+/**
+ * Copies the Play Store release notes (fastlane/metadata/android/<locale>/changelogs/<version code>.txt) into the
+ * app as assets whatsnew/<language>/<version code>.txt, so the app can show them after an update, offline.
+ * Notes not yet released (changelogs/unreleased.txt) aren't copied.
+ */
+abstract class WhatsNewAssetsTask extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getMetadataDir()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void copy() {
+        File out = outputDir.get().asFile
+        out.deleteDir()
+        metadataDir.get().asFile.listFiles()?.each { File locale ->
+            String language = locale.name.split('-')[0]
+            new File(locale, 'changelogs').listFiles()?.findAll { it.name ==~ /\d+\.txt/ }?.each { File notes ->
+                File target = new File(out, "whatsnew/$language/${notes.name}")
+                target.parentFile.mkdirs()
+                target.bytes = notes.bytes
+            }
+        }
+    }
+}
+
+def whatsNewAssets = tasks.register('whatsNewAssets', WhatsNewAssetsTask) {
+    metadataDir = rootProject.layout.projectDirectory.dir('fastlane/metadata/android')
+    outputDir = layout.buildDirectory.dir('generated/whatsnew')
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(whatsNewAssets) { WhatsNewAssetsTask task -> task.outputDir }
+    }
 }
 
 dependencies {

@@ -30,6 +30,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -45,6 +47,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public static final String BACKUP_BUTTON = "backup_button";
     public static final String RESTORE_BUTTON = "restore_button";
     public static final String VERSION_INFO = "version_info";
+    public static final String RELEASES = "releases";
+    public static final String PRIVACY_POLICY = "privacy_policy";
+    static final String PRIVACY_POLICY_URL = "https://github.com/spgrvl/package-tracker-app/blob/master/PRIVACY.md";
+    /** The heading of the Greek policy, below the English one */
+    static final String PRIVACY_POLICY_GREEK_SECTION = "πολιτική-απορρήτου-του-ανιχνευτή-πακέτων";
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
     private ActivityResultLauncher<Intent> backupLauncher;
     private ActivityResultLauncher<Intent> restoreLauncher;
@@ -57,6 +64,15 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         // Show app version in the About section
         Objects.requireNonNull((Preference) findPreference(VERSION_INFO)).setSummary(getAppVersion());
+
+        Objects.requireNonNull((Preference) findPreference(RELEASES)).setOnPreferenceClickListener(preference -> {
+            startActivity(new Intent(requireContext(), ReleasesActivity.class));
+            return true;
+        });
+        Objects.requireNonNull((Preference) findPreference(PRIVACY_POLICY)).setOnPreferenceClickListener(preference -> {
+            ReleasesActivity.openUrl(requireContext(), privacyPolicyUrl(WhatsNew.notesLanguage(requireContext())));
+            return true;
+        });
 
         backupLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
@@ -315,5 +331,15 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         Intent mainIntent = Intent.makeRestartActivityTask(componentName);
         context.startActivity(mainIntent);
         Runtime.getRuntime().exit(0);
+    }
+
+    /** The privacy policy, at its Greek section for a Greek app */
+    static String privacyPolicyUrl(String language) {
+        if (!"el".equals(language)) return PRIVACY_POLICY_URL;
+        try {
+            return PRIVACY_POLICY_URL + "#" + URLEncoder.encode(PRIVACY_POLICY_GREEK_SECTION, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            return PRIVACY_POLICY_URL;
+        }
     }
 }

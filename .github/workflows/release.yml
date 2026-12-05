@@ -1,0 +1,57 @@
+name: Draft release
+
+# When a release reaches master, drafts its GitHub release from the Play release notes. The draft is
+# published by hand once the update is live on Google Play, which also creates its tag.
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  draft_release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Checkout GIT
+        uses: actions/checkout@v7
+
+      - name: Read the version
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' app/build.gradle)
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          echo "Version $name ($code)"
+
+      - name: Check the release notes
+        run: |
+          # Play's limit is 500 characters per language
+          for lang in en-US el-GR; do
+            file="fastlane/metadata/android/$lang/changelogs/$CODE.txt"
+            if [ ! -f "$file" ]; then
+              echo "::error file=$file::Missing: rename unreleased.txt to $CODE.txt in the release PR"
+              exit 1
+            fi
+            length=$(tr -d '\r' < "$file" | wc -m)
+            if [ "$length" -gt 500 ]; then
+              echo "::error file=$file::$length characters, Play allows 500"
+              exit 1
+            fi
+          done
+
+      - name: Draft the GitHub release
+        run: |
+          if gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -qxF "$NAME"; then
+            echo "A release for $NAME already exists, so nothing to do"
+            exit 0
+          fi
+          # Markdown "- " lines without a trailing newline, for the in-app Releases screen
+          notes=$(tr -d '\r' < "fastlane/metadata/android/en-US/changelogs/$CODE.txt" | sed -e '/^$/d' -e 's/^• //' -e 's/^/- /')
+          printf '%s' "$notes" > "$RUNNER_TEMP/notes.md"
+          url=$(gh release create "$NAME" --draft --target "$GITHUB_SHA" --title "$NAME ($CODE)" --notes-file "$RUNNER_TEMP/notes.md")
+          echo "Drafted [$NAME ($CODE)]($url): publish it once the update is live on Google Play" >> "$GITHUB_STEP_SUMMARY"

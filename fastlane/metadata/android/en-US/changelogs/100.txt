@@ -1,0 +1,4 @@
+• Choose a package's courier yourself, or leave it on auto-detect. Useful for numbers shared by more than one courier
+• Changing a package's tracking number or courier now clears its old history
+• Clearer add/edit package dialog in light and dark theme
+• Bug fixes and stability improvements

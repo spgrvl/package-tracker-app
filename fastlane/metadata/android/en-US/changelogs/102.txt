@@ -1,0 +1,4 @@
+• New: Track IKEA orders and packages from Biz Courier and Pack-Man Courier
+• More detailed history for ELTA parcels when ELTA Courier has more information
+• Courier logos in the courier picker when adding or editing a package
+• Bug fixes and stability improvements
