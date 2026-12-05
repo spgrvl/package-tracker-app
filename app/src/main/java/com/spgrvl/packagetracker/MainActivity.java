@@ -195,6 +195,11 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         // Populating the RecyclerView from DB
         showTrackingOnRecyclerView();
 
+        // After an update, show what's new, once
+        if (savedInstanceState == null) {
+            WhatsNew.showIfNeeded(this);
+        }
+
         // Refresh package entries every 10 seconds
         rvHandler = new Handler(Looper.getMainLooper());
         rvRunnable = () -> {

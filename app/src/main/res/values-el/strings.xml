@@ -11,6 +11,7 @@
     <string name="active_packages">Ενεργά</string>
     <string name="add_package_subtitle">Εισαγάγετε αριθμό αποστολής και προαιρετικό όνομα.</string>
     <string name="added_successfully">Προστέθηκε επιτυχώς!</string>
+    <string name="all_releases">Όλες οι εκδόσεις</string>
     <string name="app_name">Ανιχνευτής Πακέτων</string>
     <string name="ask_add_package">Προσθήκη πακέτου;</string>
     <string name="auto_detect_cat">Αυτόματη ανίχνευση πακέτων</string>
@@ -81,6 +82,13 @@
     <string name="edit_package">Επεξεργασία πακέτου</string>
     <string name="edit_package_subtitle">Ενημερώστε τον αριθμό αποστολής ή το εμφανιζόμενο όνομα.</string>
     <string name="edited_successfully">Η επεξεργασία ήταν επιτυχής!</string>
+    <string name="installed">Εγκατεστημένη</string>
+    <string name="open_on_github">Άνοιγμα στο GitHub</string>
+    <string name="privacy_policy_pref">Πολιτική απορρήτου</string>
+    <string name="releases_empty">Δεν έχουν δημοσιευτεί εκδόσεις ακόμα</string>
+    <string name="releases_error">Δεν ήταν δυνατή η φόρτωση των εκδόσεων. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.</string>
+    <string name="releases_pref">Εκδόσεις</string>
+    <string name="releases_pref_summary">Τι άλλαξε σε κάθε έκδοση</string>
     <string name="tracking_changed_history_cleared">Ο αριθμός αποστολής άλλαξε. Το ιστορικό του παλιού αριθμού διαγράφηκε</string>
     <string name="carrier_changed_history_cleared">Ο πάροχος άλλαξε. Το παλιό ιστορικό διαγράφηκε</string>
     <string name="auto_detect">Αυτόματος εντοπισμός</string>
@@ -207,10 +215,12 @@
     <string name="toast_tracking_exists">Αυτός ο αριθμός αποστολής υπάρχει ήδη!</string>
     <string name="tracking_copied_clipboard">Ο αριθμός αποστολής αντιγράφηκε στο πρόχειρο</string>
     <string name="tracking_number">Αριθμός αποστολής</string>
+    <string name="try_again">Δοκιμάστε ξανά</string>
     <string name="unknown">Άγνωστο</string>
     <string name="unknown_carrier">Αγνωστος παροχος</string>
     <string name="updated_at">Ενημερώθηκε στις</string>
     <string name="version_pref">Έκδοση</string>
+    <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="yes">Ναι</string>
 
     <string-array name="language_pref_entries">

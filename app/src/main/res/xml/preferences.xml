@@ -78,6 +78,15 @@
         android:title="@string/about_cat"
         app:iconSpaceReserved="false">
         <Preference
+            android:key="releases"
+            android:summary="@string/releases_pref_summary"
+            android:title="@string/releases_pref"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="privacy_policy"
+            android:title="@string/privacy_policy_pref"
+            app:iconSpaceReserved="false" />
+        <Preference
             android:key="version_info"
             android:selectable="false"
             android:title="@string/version_pref"

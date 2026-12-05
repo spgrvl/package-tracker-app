@@ -10,6 +10,7 @@
     <string name="active_packages">Active</string>
     <string name="add_package_subtitle">Enter a tracking number and an optional name.</string>
     <string name="added_successfully">Added successfully!</string>
+    <string name="all_releases">All releases</string>
     <string name="app_name">Greek Package Tracker</string>
     <string name="ask_add_package">Add Package?</string>
     <string name="auto_detect_cat">Auto-Detect Packages</string>
@@ -80,6 +81,13 @@
     <string name="edit_package">Edit package</string>
     <string name="edit_package_subtitle">Update the tracking number or display name.</string>
     <string name="edited_successfully">Edited successfully!</string>
+    <string name="installed">Installed</string>
+    <string name="open_on_github">Open on GitHub</string>
+    <string name="privacy_policy_pref">Privacy policy</string>
+    <string name="releases_empty">No releases have been published yet</string>
+    <string name="releases_error">Couldn\'t load the releases. Check your internet connection.</string>
+    <string name="releases_pref">Releases</string>
+    <string name="releases_pref_summary">What changed in each version</string>
     <string name="tracking_changed_history_cleared">Tracking number changed. The old number\'s history was cleared</string>
     <string name="carrier_changed_history_cleared">Carrier changed. The old history was cleared</string>
     <string name="auto_detect">Auto-detect</string>
@@ -207,10 +215,12 @@
     <string name="toast_tracking_exists">This tracking number already exists!</string>
     <string name="tracking_copied_clipboard">Tracking number was copied to your clipboard</string>
     <string name="tracking_number">Tracking number</string>
+    <string name="try_again">Try again</string>
     <string name="unknown">Unknown</string>
     <string name="unknown_carrier">Unknown carrier</string>
     <string name="updated_at">Updated at</string>
     <string name="version_pref">Version</string>
+    <string name="whats_new">What\'s new</string>
     <string name="yes">Yes</string>
 
     <string-array name="language_pref_entries">
