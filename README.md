@@ -18,6 +18,15 @@
 
 Greek Package Tracker is an Android application designed to help users track their packages from multiple Greek carriers in a single, unified interface. No more switching between different carrier websites or apps - track everything from one convenient location and get notified for any updates!
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01_track_all.png" width="130" alt="Track all your packages in one simple app">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02_timeline.png" width="130" alt="Always know where your packages are">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03_notifications.png" width="130" alt="Get timely notifications every step of the way">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04_add_package.png" width="130" alt="Add new packages in a simple, intuitive way">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05_organized.png" width="130" alt="Keep delivered packages neatly organized">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06_light_dark.png" width="130" alt="Use light or dark theme">
+</p>
+
 ## Features
 
 - **Multi-Carrier Support**: Track packages from 16 Greek carriers and DHL Express, plus orders from several e-shops
@@ -114,7 +123,7 @@ Your packages stay on your device. The app has no accounts, ads or tracking of i
 
 Contributions are welcome! See the [contribution guidelines](CONTRIBUTING.md): open pull requests against `develop`, and for major changes, open an issue first to discuss what you would like to change. To ask for a new courier or store, use the [courier request](https://github.com/spgrvl/package-tracker-app/issues/new?template=carrier-request.yml) form.
 
-The Play Store listing texts and release notes, in English and Greek, are in [`fastlane/metadata/android`](fastlane/metadata/android).
+The Play Store listing (texts, screenshots and icon) and release notes, in English and Greek, are in [`fastlane/metadata/android`](fastlane/metadata/android).
 
 ### Development Setup
 
