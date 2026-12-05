@@ -20,7 +20,7 @@ Greek Package Tracker is an Android application designed to help users track the
 
 ## Features
 
-- **Multi-Carrier Support**: Track packages from 16 Greek carriers and DHL Express, plus orders from several e-shops
+- **Multi-Carrier Support**: Track packages from 15+ Greek carriers, plus orders from several e-shops
 - **Automatic Carrier Detection**: Just enter the tracking number, the app finds the carrier, or choose it yourself
 - **Courier Hand-offs**: Follow a parcel across carriers in one timeline, e.g. ACS → Skroutz Last Mile or a Plaisio order → its courier
 - **Barcode Scanning**: Quickly add packages by scanning tracking codes
@@ -44,6 +44,7 @@ Greek Package Tracker is an Android application designed to help users track the
 | **Speedex** | [speedex.gr](https://www.speedex.gr/) |
 | **BoxNow** | [boxnow.gr](https://boxnow.gr/) |
 | **Skroutz Last Mile** | [skroutzlastmile.gr](https://www.skroutzlastmile.gr/) |
+| **DHL Express** | [dhl.com](https://www.dhl.com/gr-en/home/tracking.html) |
 | **Easy Mail** | [easymail.gr](https://www.easymail.gr/) |
 | **Courier Center** | [courier.gr](https://www.courier.gr/) |
 | **Clever Point** | [cleverpoint.gr](https://www.cleverpoint.gr/) |
@@ -53,7 +54,6 @@ Greek Package Tracker is an Android application designed to help users track the
 | **Aiolos Courier** | [aioloscourier.gr](https://aioloscourier.gr/) |
 | **Biz Courier** | [bizcourier.eu](https://www.bizcourier.eu/) |
 | **Pack-Man Courier** | [pack-man.gr](https://pack-man.gr/) |
-| **DHL Express** | [dhl.com](https://www.dhl.com/gr-en/home/tracking.html) |
 
 ### Supported Stores
 

@@ -20,7 +20,7 @@
 
 ## Λειτουργίες
 
-- **Πολλές courier**: Παρακολούθηση δεμάτων από 16 ελληνικές courier και την DHL Express, καθώς και παραγγελιών από ηλεκτρονικά καταστήματα
+- **Πολλές courier**: Παρακολούθηση δεμάτων από 15+ ελληνικές courier, καθώς και παραγγελιών από ηλεκτρονικά καταστήματα
 - **Αυτόματη αναγνώριση courier**: Γράφεις τον αριθμό αποστολής και η εφαρμογή βρίσκει την courier, ή την επιλέγεις εσύ
 - **Αλλαγή courier**: Βλέπεις το δέμα σε ένα χρονολόγιο ακόμα κι όταν αλλάζει courier, π.χ. ACS → Skroutz Last Mile ή παραγγελία από Πλαίσιο → η courier της
 - **Σάρωση barcode**: Προσθέτεις πακέτα σαρώνοντας το barcode
@@ -44,6 +44,7 @@
 | **Speedex** | [speedex.gr](https://www.speedex.gr/) |
 | **BoxNow** | [boxnow.gr](https://boxnow.gr/) |
 | **Skroutz Last Mile** | [skroutzlastmile.gr](https://www.skroutzlastmile.gr/) |
+| **DHL Express** | [dhl.com](https://www.dhl.com/gr-el/home/tracking.html) |
 | **Easy Mail** | [easymail.gr](https://www.easymail.gr/) |
 | **Courier Center** | [courier.gr](https://www.courier.gr/) |
 | **Clever Point** | [cleverpoint.gr](https://www.cleverpoint.gr/) |
@@ -53,7 +54,6 @@
 | **Αίολος Courier** | [aioloscourier.gr](https://aioloscourier.gr/) |
 | **Biz Courier** | [bizcourier.eu](https://www.bizcourier.eu/) |
 | **Pack-Man Courier** | [pack-man.gr](https://pack-man.gr/) |
-| **DHL Express** | [dhl.com](https://www.dhl.com/gr-el/home/tracking.html) |
 
 ### Υποστηριζόμενα καταστήματα
 
