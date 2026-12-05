@@ -1,6 +1,6 @@
 📦 Track ALL your Greek packages in one powerful app! 🚚
 
-Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracker brings together 16 Greek carriers and DHL Express, plus orders from e-shops, in one beautiful, easy-to-use interface with automatic updates and notifications.
+Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracker brings together 15+ Greek carriers, plus orders from e-shops, in one beautiful, easy-to-use interface with automatic updates and notifications.
 
 ✨ KEY FEATURES:
 🔎 Automatic Carrier Detection - Just enter the tracking number, the app finds the carrier
@@ -23,6 +23,7 @@ Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracke
 • Speedex
 • BoxNow
 • Skroutz Last Mile
+• DHL Express
 • Easy Mail
 • Courier Center
 • Clever Point
@@ -32,7 +33,6 @@ Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracke
 • Aiolos Courier
 • Biz Courier
 • Pack-Man Courier
-• DHL Express
 
 🛒 SUPPORTED STORES:
 • Plaisio
