@@ -40,7 +40,8 @@ android {
         debug {
             // Installs next to the release app, with its own data
             applicationIdSuffix = '.debug'
-            manifestPlaceholders = [appLabel: '@string/app_name_debug']
+            // -PstoreName keeps the store name, for screenshots where it shows (e.g. on notifications)
+            manifestPlaceholders = [appLabel: project.hasProperty('storeName') ? '@string/app_name' : '@string/app_name_debug']
             signingConfig = signingConfigs.debug
         }
     }
