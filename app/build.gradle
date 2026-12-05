@@ -15,11 +15,33 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // A public key, committed on purpose: debug builds and local release smoke tests are signed the same on
+        // every machine. Play builds are signed with the owner's own key, which is never in the repo.
+        debug {
+            storeFile = rootProject.file('debug.jks')
+            storePassword = 'debug-public'
+            keyAlias = 'debug'
+            keyPassword = 'debug-public'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            manifestPlaceholders = [appLabel: '@string/app_name']
+            // ./gradlew :app:assembleRelease -PsignWithDebugKey builds a release APK that installs on an emulator
+            if (project.hasProperty('signWithDebugKey')) {
+                signingConfig = signingConfigs.debug
+            }
+        }
+        debug {
+            // Installs next to the release app, with its own data
+            applicationIdSuffix = '.debug'
+            manifestPlaceholders = [appLabel: '@string/app_name_debug']
+            signingConfig = signingConfigs.debug
         }
     }
     compileOptions {

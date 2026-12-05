@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launcher name of debug builds, so they can be told apart from the release app -->
+    <string name="app_name_debug">Package Tracker Debug</string>
+</resources>
