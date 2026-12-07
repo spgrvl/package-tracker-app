@@ -34,7 +34,6 @@ public class Releases {
         /** E.g. 105, or null if the title doesn't show it */
         @Nullable
         final String versionCode;
-        final String url;
         /** When it was published, or null if unknown */
         @Nullable
         final Date published;
@@ -44,11 +43,10 @@ public class Releases {
         /** The notes shown: the Play Store ones in the app's language, else [gitHubNotes] */
         List<String> notes;
 
-        Release(String name, @Nullable String versionCode, String url, @Nullable Date published,
+        Release(String name, @Nullable String versionCode, @Nullable Date published,
                 List<String> gitHubNotes, boolean installed) {
             this.name = name;
             this.versionCode = versionCode;
-            this.url = url;
             this.published = published;
             this.gitHubNotes = gitHubNotes;
             this.installed = installed;
@@ -71,7 +69,6 @@ public class Releases {
             releases.add(new Release(
                     tag,
                     versionCode(release.optString("name")),
-                    release.optString("html_url", PAGE_URL),
                     parseDate(release.optString("published_at")),
                     WhatsNew.lines(release.isNull("body") ? null : release.optString("body")),
                     tag.equals(installedVersion)));

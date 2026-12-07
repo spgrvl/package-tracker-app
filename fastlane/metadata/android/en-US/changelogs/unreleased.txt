@@ -1,0 +1,1 @@
+• Releases: tapping a version no longer opens GitHub, so you stay in the app

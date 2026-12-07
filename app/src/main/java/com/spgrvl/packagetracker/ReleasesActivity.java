@@ -209,7 +209,6 @@ public class ReleasesActivity extends AppCompatActivity {
             }
             holder.notes.setText(WhatsNew.bullets(release.notes));
             holder.notes.setVisibility(release.notes.isEmpty() ? View.GONE : View.VISIBLE);
-            holder.itemView.setOnClickListener(v -> openUrl(context, release.url));
         }
 
         @Override
