@@ -106,6 +106,7 @@
     <string name="ikea_order_placed">Order placed</string>
     <string name="ikea_ready_to_ship">Ready to ship</string>
     <string name="ikea_order_routed">Order scheduled for delivery</string>
+    <string name="ikea_handed_to_box_now">Handed over to Box Now</string>
     <string name="ikea_at_store">Ready for pickup at the store</string>
     <string name="ikea_delivery_completed">Delivery completed</string>
     <string name="ikea_order_completed">Order completed</string>
@@ -267,6 +268,7 @@
     <string-array name="status_keywords_not_delivered" translatable="false">
         <item>being delivered</item>
         <item>παραδόθηκε σε τοπικό συνεργάτη</item>
+        <item>παραδόθηκε στη box now</item>
         <item>to be delivered</item>
     </string-array>
     <string-array name="status_keywords_out_for_delivery" translatable="false">

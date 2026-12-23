@@ -107,6 +107,7 @@
     <string name="ikea_order_placed">Καταχώρηση παραγγελίας</string>
     <string name="ikea_ready_to_ship">Έτοιμη προς αποστολή</string>
     <string name="ikea_order_routed">Δρομολόγηση παραγγελίας</string>
+    <string name="ikea_handed_to_box_now">Παραδόθηκε στη Box Now</string>
     <string name="ikea_at_store">Βρίσκεται στο κατάστημα</string>
     <string name="ikea_delivery_completed">Ολοκλήρωση παράδοσης</string>
     <string name="ikea_order_completed">Ολοκλήρωση παραγγελίας</string>

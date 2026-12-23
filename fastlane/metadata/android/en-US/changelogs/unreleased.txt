@@ -1,1 +1,2 @@
 • Releases: tapping a version no longer opens GitHub, so you stay in the app
+• IKEA: an order handed over to Box Now no longer shows as delivered before it reaches you

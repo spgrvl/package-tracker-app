@@ -149,6 +149,8 @@ public class PackageStatusTest {
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_order_placed")));
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_ready_to_ship")));
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_order_routed")));
+            // Handed to the courier, not to the customer
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_handed_to_box_now")));
             assertEquals(valuesDir, PackageStatus.OUT_FOR_DELIVERY, active(ikea.get("ikea_at_store")));
             assertEquals(valuesDir, PackageStatus.DELIVERED, active(ikea.get("ikea_delivery_completed")));
             assertEquals(valuesDir, PackageStatus.DELIVERED, active(ikea.get("ikea_order_completed")));
