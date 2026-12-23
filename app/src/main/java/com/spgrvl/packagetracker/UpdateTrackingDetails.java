@@ -534,6 +534,7 @@ public class UpdateTrackingDetails {
             {"Καταχώρηση παραγγελίας", "ikea_order_placed"},
             {"Έτοιμη προς αποστολή", "ikea_ready_to_ship"},
             {"Δρομολόγηση παραγγελίας", "ikea_order_routed"},
+            {"Παραδόθηκε στη Box Now", "ikea_handed_to_box_now"},
             {"Βρίσκεται στο κατάστημα", "ikea_at_store"},
             {"Ολοκλήρωση παράδοσης", "ikea_delivery_completed"},
             {"Ολοκλήρωση παραγγελίας", "ikea_order_completed"},
