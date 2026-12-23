@@ -56,15 +56,14 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         TrackingIndexModel tracking = this.listDataFiltered.get(position);
         
-        // Set package title in one line: "Name - Tracking"
+        // The number is on its own line under the name, or takes the name's place. It wraps rather
+        // than get cut off, so it can always be read in full
         String customName = tracking.getCustomName();
-        if (customName != null && !customName.isEmpty()) {
-            holder.packageName.setText(customName + " - " + tracking.getTracking());
-        } else {
-            holder.packageName.setText(tracking.getTracking());
-        }
+        boolean hasName = customName != null && !customName.isEmpty();
+        holder.packageName.setText(hasName ? customName : tracking.getTracking());
+        holder.packageName.setMaxLines(hasName ? 1 : Integer.MAX_VALUE);
         holder.tracking.setText(tracking.getTracking());
-        holder.tracking.setVisibility(View.GONE);
+        holder.tracking.setVisibility(hasName ? View.VISIBLE : View.GONE);
         
         // Set status text, color, and left accent bar per delivery stage
         PackageStatus packageStatus = PackageStatus.of(context, tracking.isCompleted(), tracking.getLastUpdate());

@@ -1,21 +1,12 @@
 package com.spgrvl.packagetracker;
 
 import android.content.Context;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.LayerDrawable;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Filter;
-import android.widget.ImageView;
 
-import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
-
-import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.android.material.textfield.TextInputLayout;
-
-import java.util.function.IntConsumer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /** The carriers a user can choose for a package instead of having it auto-detected. */
 final class Carriers {
@@ -57,101 +48,33 @@ final class Carriers {
         return carrier;
     }
 
-    /** Picker entries: "Auto-detect" first, then the carriers in KEYS order. */
-    static String[] pickerLabels(Context context) {
-        String[] labels = new String[KEYS.length + 1];
-        labels[0] = context.getString(R.string.auto_detect);
-        for (int i = 0; i < KEYS.length; i++) {
-            labels[i + 1] = context.getString(context.getResources().getIdentifier(KEYS[i], "string", context.getPackageName()));
-        }
-        return labels;
-    }
-
-    /** The picker position of a chosen carrier, 0 (Auto-detect) for none. */
-    static int pickerPosition(String key) {
-        for (int i = 0; i < KEYS.length; i++) {
-            if (KEYS[i].equals(key)) {
-                return i + 1;
+    /**
+     * The carriers last used, newest first and each once.
+     *
+     * @param tracked the carriers of the packages, newest first, with nulls for unknown ones
+     */
+    static List<String> recent(List<String> tracked, int limit) {
+        List<String> recent = new ArrayList<>();
+        for (String carrier : tracked) {
+            String key = chosenAs(carrier);
+            if (recent.size() < limit && isChoosable(key) && !recent.contains(key)) {
+                recent.add(key);
             }
         }
-        return 0;
+        return recent;
     }
 
-    /** The chosen carrier at a picker position, null for Auto-detect. */
-    static String atPickerPosition(int position) {
-        return position > 0 && position <= KEYS.length ? KEYS[position - 1] : null;
+    /** All the carriers, the recent ones first and the rest in KEYS order. */
+    static List<String> withRecentFirst(List<String> recent) {
+        Set<String> keys = new LinkedHashSet<>(recent);
+        keys.addAll(Arrays.asList(KEYS));
+        return new ArrayList<>(keys);
     }
 
-    /** Fills a carrier field, shows the given position and reports the position picked. */
-    static void setUpPicker(TextInputLayout field, int position, IntConsumer onPicked) {
-        MaterialAutoCompleteTextView dropdown = (MaterialAutoCompleteTextView) field.getEditText();
-        String[] labels = pickerLabels(dropdown.getContext());
-        dropdown.setAdapter(new PickerAdapter(dropdown.getContext(), labels));
-        // Without filtering, so that the whole list stays available
-        dropdown.setText(labels[position], false);
-        showPickedIcon(field, position);
-        dropdown.setOnItemClickListener((parent, view, picked, id) -> {
-            showPickedIcon(field, picked);
-            onPicked.accept(picked);
-        });
-    }
-
-    /** The chosen carrier's logo before the field, or the generic truck icon for Auto-detect. */
-    private static void showPickedIcon(TextInputLayout field, int position) {
-        String key = atPickerPosition(position);
-        if (key == null) {
-            field.setStartIconDrawable(R.drawable.ic_local_shipping);
-            field.setStartIconTintList(ContextCompat.getColorStateList(field.getContext(), R.color.text_secondary));
-        } else {
-            field.setStartIconDrawable(fieldLogo(field.getContext(), logoResId(key)));
-            // Logos keep their own colours
-            field.setStartIconTintList(null);
-        }
-    }
-
-    /** A logo scaled to fit the field's icon space (as wide as the list's, at most), keeping its proportions. */
-    private static Drawable fieldLogo(Context context, int resId) {
-        Drawable logo = ContextCompat.getDrawable(context, resId);
-        float density = context.getResources().getDisplayMetrics().density;
-        float maxWidth = 40 * density, maxHeight = 24 * density;
-        float scale = Math.min(maxWidth / logo.getIntrinsicWidth(), maxHeight / logo.getIntrinsicHeight());
-        LayerDrawable fitted = new LayerDrawable(new Drawable[]{logo});
-        fitted.setLayerSize(0, Math.round(logo.getIntrinsicWidth() * scale), Math.round(logo.getIntrinsicHeight() * scale));
-        return fitted;
-    }
-
-    /** Picker entries with each carrier's logo before its name, and a search icon for Auto-detect. */
-    private static final class PickerAdapter extends ArrayAdapter<String> {
-        PickerAdapter(Context context, String[] labels) {
-            super(context, R.layout.carrier_picker_item, R.id.carrier_name, labels);
-        }
-
-        @NonNull
-        @Override
-        public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-            View view = super.getView(position, convertView, parent);
-            ImageView logo = view.findViewById(R.id.carrier_logo);
-            String key = atPickerPosition(position);
-            logo.setImageResource(key != null ? logoResId(key) : R.drawable.ic_search);
-            return view;
-        }
-
-        @NonNull
-        @Override
-        public Filter getFilter() {
-            // The field shows the chosen label, which mustn't narrow the list down to it
-            return new Filter() {
-                @Override
-                protected FilterResults performFiltering(CharSequence constraint) {
-                    return null;
-                }
-
-                @Override
-                protected void publishResults(CharSequence constraint, FilterResults results) {
-                    notifyDataSetChanged();
-                }
-            };
-        }
+    /** The name of a tracked carrier, combined ones included, or "Unknown carrier" for null. */
+    static String displayName(Context context, String carrier) {
+        int resId = carrier == null ? 0 : context.getResources().getIdentifier(carrier, "string", context.getPackageName());
+        return context.getString(resId != 0 ? resId : R.string.unknown_carrier);
     }
 
     /** The logo of a tracked carrier, combined ones included, or 0 when there is none. */

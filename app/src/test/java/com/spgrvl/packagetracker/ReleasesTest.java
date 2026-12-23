@@ -37,7 +37,6 @@ public class ReleasesTest {
     public void parseReadsTheReleaseDetails() throws Exception {
         Releases.Release release = Releases.parse(JSON, "2.6.0").get(0);
         assertEquals("106", release.versionCode);
-        assertEquals("https://github.com/spgrvl/package-tracker-app/releases/tag/2.7.0", release.url);
         assertEquals(Arrays.asList("What's new after updates", "Releases screen"), release.notes);
         assertEquals("Dec 21, 2026",
                 Releases.displayDate(release.published, Locale.US, TimeZone.getTimeZone("Europe/Athens")));

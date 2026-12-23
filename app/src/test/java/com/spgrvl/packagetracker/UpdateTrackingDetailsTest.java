@@ -14,6 +14,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -524,6 +525,17 @@ public class UpdateTrackingDetailsTest {
     }
 
     @Test
+    public void aSecondCarrierThatDoesNotAnswerIsNoticed() {
+        assertTrue(UpdateTrackingDetails.missesSecondCarrier("plaisioAiolos", "plaisio"));
+        assertTrue(UpdateTrackingDetails.missesSecondCarrier("acsSkroutzLastMile", "acs"));
+        assertFalse(UpdateTrackingDetails.missesSecondCarrier("plaisioAiolos", "plaisioAiolos"));
+        assertFalse(UpdateTrackingDetails.missesSecondCarrier("plaisio", "plaisioAiolos"));
+        assertFalse(UpdateTrackingDetails.missesSecondCarrier("plaisio", "plaisio"));
+        assertFalse(UpdateTrackingDetails.missesSecondCarrier(null, "plaisio"));
+        assertFalse(UpdateTrackingDetails.missesSecondCarrier("plaisioAiolos", null));
+    }
+
+    @Test
     public void fewerEventsInAnotherLanguageReplaceTheStoredOnes() {
         List<TrackingDetailsModel> stored = List.of(
                 detail("Παραδόθηκε", "ΑΘΗΝΑ", "03/01/2026 10:00"),
@@ -762,19 +774,15 @@ public class UpdateTrackingDetailsTest {
 
     // --- Pack-Man ---
 
-    // Shaped like a Pack-Man tracking page: {itemClass, status, datetime, note} per event, oldest first
-    private static Document packManPage(String[]... events) {
-        StringBuilder html = new StringBuilder("<div class=\"track-result\"><ol class=\"timeline\">");
+    // Shaped like ASAP Couriers' events: {status, UTC time} per event, newest first
+    private static String packManEvents(String[]... events) {
+        StringBuilder json = new StringBuilder("{\"ok\":true,\"events\":[");
         for (String[] e : events) {
-            html.append("<li class=\"tl-item is-done ").append(e[0]).append("\"><div class=\"tl-body\">")
-                    .append("<p class=\"tl-status\">").append(e[1]).append("</p><p class=\"tl-time mono\">")
-                    .append("<time datetime=\"").append(e[2]).append("\">some text</time></p>");
-            if (!e[3].isEmpty()) {
-                html.append("<p class=\"tl-note\">").append(e[3]).append("</p>");
-            }
-            html.append("</div></li>");
+            json.append(json.charAt(json.length() - 1) == '}' ? "," : "")
+                    .append("{\"reason_code\":100,\"description\":\"").append(e[0]).append("\",\"event_datetime\":\"").append(e[1])
+                    .append("\",\"driver_name\":\"DRIVER\",\"delivered_to\":\"RECIPIENT\",\"delivery_address\":\"ADDRESS\",\"pay_on_delivery\":null}");
         }
-        return Jsoup.parse(html + "</ol></div>");
+        return json + "],\"source\":\"db\"}";
     }
 
     private static Map<String, String> packManTranslations(String valuesDir) {
@@ -788,34 +796,45 @@ public class UpdateTrackingDetailsTest {
     }
 
     @Test
-    public void packManIsNewestFirstAndEndsWithTheDelivery() {
-        List<TrackingDetailsModel> details = UpdateTrackingDetails.parsePackMan(packManPage(
-                new String[]{"tl-pending", "Εκκρεμεί (προς Παραλαβή)", "2026-07-23T16:14:00+03:00", ""},
-                new String[]{"tl-picked", "Εγινε Παραλαβή Από Pack-man Courier", "2026-07-23T19:19:32+03:00", "Μαζική Αλλαγή"},
-                new String[]{"tl-transit", "Έχει δρομολογηθεί για παράδοση", "2026-07-24T07:30:25+03:00", "Προγραμματισμένο για αποστολή"},
-                new String[]{"tl-driver", "Εγινε Ανάθεση σε Οδηγό", "2026-07-24T09:52:17+03:00", "Προγραμματισμένο"},
-                new String[]{"tl-delivered", "Παραδόθηκε στον Παραλήπτη", "2026-07-24T12:53:39+03:00", "Ολοκληρώθηκε"},
-                // The sender's invoicing after the delivery
-                new String[]{"tl-step", "Προς Τιμολόγηση", "2026-07-28T12:15:59+03:00", "Μαζική Αλλαγή"},
-                new String[]{"is-current tl-step", "Τιμολογημένη", "2026-07-31T16:41:06+03:00", "Μαζική Αλλαγή"}),
+    public void packManShowsGreekTimeAndNoPersonalDetails() throws Exception {
+        List<TrackingDetailsModel> details = UpdateTrackingDetails.parsePackMan(packManEvents(
+                new String[]{"Παραδόθηκε", "2026-11-03 10:15:39"},
+                new String[]{"Παρελήφθη από οδηγό", "2026-11-03 07:40:17"},
+                // Summer time, three hours ahead of UTC
+                new String[]{"Δημιουργήθηκε", "2026-10-20 21:30:25"}),
                 packManTranslations("values"));
         assertEquals(Arrays.asList(
-                "Delivered to the recipient |  | 24/07/2026 12:53",
-                "Assigned to a driver |  | 24/07/2026 09:52",
-                "Scheduled for delivery |  | 24/07/2026 07:30",
-                "Picked up by Pack-Man Courier |  | 23/07/2026 19:19",
-                "Awaiting pickup from the sender |  | 23/07/2026 16:14"), statuses(details));
+                "Delivered |  | 03/11/2026 12:15",
+                "Picked up by the driver |  | 03/11/2026 09:40",
+                "Created |  | 21/10/2026 00:30"), statuses(details));
     }
 
     @Test
-    public void packManKeepsUnknownStatusesAndNotes() {
-        List<TrackingDetailsModel> details = UpdateTrackingDetails.parsePackMan(packManPage(
-                new String[]{"tl-driver", "Εγινε Ανάθεση σε Οδηγό", "2026-10-22T09:00:00+03:00", ""},
-                new String[]{"is-current tl-step", "Απών Παραλήπτης", "2026-10-22T13:05:00+03:00", "Δεν απαντά στο τηλέφωνο"}),
-                packManTranslations("values-el"));
+    public void packManKeepsUnknownStatuses() throws Exception {
+        List<TrackingDetailsModel> details = UpdateTrackingDetails.parsePackMan(packManEvents(
+                new String[]{"Νέα κατάσταση", "2026-11-03 10:15:39"}), packManTranslations("values"));
+        assertEquals(Collections.singletonList("Νέα κατάσταση |  | 03/11/2026 12:15"), statuses(details));
+    }
+
+    @Test
+    public void packManKeepsTheEventsFromBeforeItsNewSite() {
+        List<TrackingDetailsModel> stored = Arrays.asList(
+                detail("Assigned to a driver", "", "03/11/2026 09:40"),
+                detail("Scheduled for delivery", "", "03/11/2026 07:30"),
+                detail("Picked up by Pack-Man Courier", "", "02/11/2026 19:00"),
+                detail("Awaiting pickup from the sender", "", "02/11/2026 16:00"));
+        List<TrackingDetailsModel> fresh = Arrays.asList(
+                detail("Delivered", "", "03/11/2026 12:15"),
+                detail("Picked up by the driver", "", "03/11/2026 09:40"),
+                detail("Scheduled for delivery", "", "03/11/2026 07:30"));
         assertEquals(Arrays.asList(
-                "Απών Παραλήπτης | Δεν απαντά στο τηλέφωνο | 22/10/2026 13:05",
-                "Εγινε Ανάθεση σε Οδηγό |  | 22/10/2026 09:00"), statuses(details));
+                "Delivered |  | 03/11/2026 12:15",
+                "Picked up by the driver |  | 03/11/2026 09:40",
+                "Scheduled for delivery |  | 03/11/2026 07:30",
+                "Picked up by Pack-Man Courier |  | 02/11/2026 19:00",
+                "Awaiting pickup from the sender |  | 02/11/2026 16:00"),
+                statuses(UpdateTrackingDetails.withOlderStoredDetails(fresh, stored)));
+        assertTrue(UpdateTrackingDetails.withOlderStoredDetails(Collections.emptyList(), stored).isEmpty());
     }
 
     @Test
@@ -828,10 +847,9 @@ public class UpdateTrackingDetailsTest {
     }
 
     @Test
-    public void packManUnknownNumber() {
-        // An unknown number only gets the search form
-        assertTrue(UpdateTrackingDetails.parsePackMan(Jsoup.parse("<form class=\"track-form\" id=\"trackForm\"></form>"
-                + "<p class=\"track-err\" role=\"alert\"></p>"), new HashMap<>()).isEmpty());
+    public void packManUnknownNumber() throws Exception {
+        assertTrue(UpdateTrackingDetails.parsePackMan(
+                "{\"ok\":false,\"error\":\"Lastmily unavailable\",\"events\":[]}", new HashMap<>()).isEmpty());
     }
 
     @Test
@@ -840,6 +858,9 @@ public class UpdateTrackingDetailsTest {
         assertTrue(packMan.matcher("A-20799123").find());
         assertTrue(packMan.matcher("a-20799123").find());
         assertFalse(packMan.matcher("A20799123").find());
+        // The example on ASAP Couriers' tracking page
+        assertTrue(packMan.matcher("ASAP-20260410-001").find());
+        assertFalse(packMan.matcher("ASAP-20260410").find());
     }
 
     // --- ELTA Courier ---

@@ -51,6 +51,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
     private String customName = null;
     private boolean completed = false;
     private TextView carrierTv;
+    private View pickupCard;
     private MaterialButton completedButton;
     private MaterialToolbar toolbar;
 
@@ -103,17 +104,10 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
         customName = indexEntry.get(4);
         completed = indexEntry.get(7).equals("1");
 
-        // Set title and subtitle in action bar
-        if (customName != null) {
-            this.setTitle(customName);
-            getSupportActionBar().setSubtitle(tracking);
-        } else {
-            this.setTitle(tracking);
-        }
-
-        // Find Carrier TextView by ID and set value
         this.carrierTv = findViewById(R.id.carrierTv);
-        showCarrier();
+        pickupCard = findViewById(R.id.pickupCard);
+        pickupCard.setOnClickListener(v -> openPickup());
+        updateHeader();
 
         updateActionBarLogo();
 
@@ -154,7 +148,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
                             return;
                         }
                         showDetailsOnRecyclerView();
-                        showCarrier();
+                        updateHeader();
                         updateActionBarLogo();
                         swipeRefreshLayout.setRefreshing(false);
                     });
@@ -173,6 +167,13 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
     }
 
     @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        // Active packages have the number card for this
+        menu.findItem(R.id.pickup_button).setVisible(completed);
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.refresh_button) {
@@ -184,10 +185,12 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
             openDialog();
         } else if (itemId == R.id.delete_button) {
             deleteTracking();
+        } else if (itemId == R.id.pickup_button) {
+            openPickup();
         } else if (itemId == R.id.copy_tracking_number) {
             copyTracking();
         } else if (itemId == R.id.open_browser_button) {
-            String carrier = getCarrier(false);
+            String carrier = getCarrier();
             if (carrier != null) {
                 String url = null;
                 switch (carrier) {
@@ -246,7 +249,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
                                 + "/" + tracking;
                         break;
                     case "packMan":
-                        url = "https://pack-man.gr/t/" + tracking;
+                        url = "https://asapcouriers.gr/tracking?number=" + tracking;
                         break;
                     case "dhl":
                         url = UpdateTrackingDetails.dhlTrackingUrl(tracking,
@@ -273,6 +276,10 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
         return super.onOptionsItemSelected(item);
     }
 
+    private void openPickup() {
+        startActivity(PickupActivity.intent(this, tracking));
+    }
+
     private void copyTracking() {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText("text", tracking);
@@ -296,6 +303,8 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
     private void handleCompleted() {
         databaseHelper.setCompleted(tracking, !completed);
         completed = !completed;
+        updateHeader();
+        invalidateOptionsMenu();
         updateCompletedButton();
         showDetailsOnRecyclerView();
     }
@@ -304,14 +313,15 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
         if (completed) {
             completedButton.setText(R.string.mark_active);
             completedButton.setIconResource(R.drawable.ic_back);
-            completedButton.setBackgroundTintList(ColorStateList.valueOf(
-                    androidx.core.content.ContextCompat.getColor(this, R.color.primary_blue)));
         } else {
             completedButton.setText(R.string.mark_as_completed);
             completedButton.setIconResource(R.drawable.ic_check);
-            completedButton.setBackgroundTintList(ColorStateList.valueOf(
-                    androidx.core.content.ContextCompat.getColor(this, R.color.success_green)));
         }
+        ColorStateList color = ColorStateList.valueOf(ContextCompat.getColor(this,
+                completed ? R.color.dialog_text_button : R.color.mark_completed_button));
+        completedButton.setTextColor(color);
+        completedButton.setIconTint(color);
+        completedButton.setStrokeColor(color);
     }
 
     private void openDialog() {
@@ -320,7 +330,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
     }
 
     private void updateActionBarLogo() {
-        String carrier = getCarrier(false);
+        String carrier = getCarrier();
         int logoResId = Carriers.logoResId(carrier);
         if (logoResId != 0) {
             // The toolbar is blue in both themes, so it always takes the logos made for dark
@@ -355,31 +365,31 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
     }
 
 
-    /** Shows the carrier, marked when the user chose it, so a wrong choice is easy to spot. */
-    private void showCarrier() {
-        String carrier = getCarrier(true);
+    /**
+     * Shows the package's name, number and carrier. Active packages have their number on the card
+     * that opens the pickup screen, where it never gets cut off, and their carrier in the toolbar.
+     */
+    private void updateHeader() {
+        // Marked when the user chose the carrier, so a wrong choice is easy to spot
+        String carrier = Carriers.displayName(this, getCarrier());
         if (databaseHelper.getChosenCarrier(tracking) != null) {
-            carrierTv.setText(getString(R.string.carrier_chosen, carrier));
-        } else {
-            carrierTv.setText(carrier);
+            carrier = getString(R.string.carrier_chosen, carrier);
         }
+        String detail = completed ? tracking : carrier;
+        setTitle(customName != null ? customName : detail);
+        Objects.requireNonNull(getSupportActionBar()).setSubtitle(customName != null ? detail : null);
+
+        carrierTv.setText(carrier);
+        carrierTv.setVisibility(completed ? View.VISIBLE : View.GONE);
+        TextView pickupNumber = findViewById(R.id.pickupNumber);
+        pickupNumber.setText(tracking);
+        pickupCard.setVisibility(completed ? View.GONE : View.VISIBLE);
     }
 
-    private String getCarrier(boolean presentable) {
+    private String getCarrier() {
         // Fetch carrier from DB
         indexEntry = databaseHelper.getIndexEntry(tracking);
-        String carrier = indexEntry.get(6);
-
-        if (presentable) {
-            if (carrier != null) {
-                int resId = getResources().getIdentifier(carrier, "string", getPackageName());
-                return getResources().getString(resId);
-            } else {
-                return getString(R.string.unknown_carrier);
-            }
-        } else {
-            return carrier;
-        }
+        return indexEntry.get(6);
     }
 
     @Override
@@ -424,16 +434,8 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
             this.tracking = newTrackingNumber;
             this.customName = newCustomName;
             showDetailsOnRecyclerView();
-            showCarrier();
+            updateHeader();
             updateActionBarLogo();
-            // Set title and subtitle in action bar
-            if (newCustomName != null) {
-                this.setTitle(newCustomName);
-                Objects.requireNonNull(getSupportActionBar()).setSubtitle(tracking);
-            } else {
-                this.setTitle(tracking);
-                Objects.requireNonNull(getSupportActionBar()).setSubtitle(null);
-            }
             swipeRefreshLayout.setRefreshing(true);
             updateDetails(true);
         } else {

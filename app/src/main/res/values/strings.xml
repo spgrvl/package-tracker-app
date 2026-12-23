@@ -54,6 +54,14 @@
     <string name="clipboard_pref_summary">Detect tracking number from clipboard and offer to add it</string>
     <string name="cometHellas">Comet Hellas</string>
     <string name="completed">Completed</string>
+    <string name="barcode_of">Barcode of %1$s</string>
+    <string name="close">Close</string>
+    <string name="copy_number">Copy</string>
+    <string name="pickup_hint">If the code doesn\'t scan, show the number to the clerk.</string>
+    <string name="qr_of">QR code of %1$s</string>
+    <string name="show_barcode">Show barcode</string>
+    <string name="show_for_pickup">Show for pickup</string>
+    <string name="show_qr">Show QR code</string>
     <string name="copy_tracking_number">Copy Tracking Number</string>
     <string name="courierCenter">Courier Center</string>
     <plurals name="days_count">
@@ -92,6 +100,7 @@
     <string name="carrier_changed_history_cleared">Carrier changed. The old history was cleared</string>
     <string name="auto_detect">Auto-detect</string>
     <string name="carrier_chosen">%1$s (chosen)</string>
+    <string name="pick_carrier_from_list">Choose a carrier from the list</string>
     <string name="elta">Elta</string>
     <string name="eshop">e-shop.gr</string>
     <string name="eshop_availability_check">Product availability check</string>
@@ -106,6 +115,7 @@
     <string name="ikea_order_placed">Order placed</string>
     <string name="ikea_ready_to_ship">Ready to ship</string>
     <string name="ikea_order_routed">Order scheduled for delivery</string>
+    <string name="ikea_handed_to_box_now">Handed over to Box Now</string>
     <string name="ikea_at_store">Ready for pickup at the store</string>
     <string name="ikea_delivery_completed">Delivery completed</string>
     <string name="ikea_order_completed">Order completed</string>
@@ -157,12 +167,18 @@
     <string name="packages_active">Marked %1$d packages as active</string>
     <string name="packages_completed">Marked %1$d packages as completed</string>
     <string name="packages_deleted">Deleted %1$d packages</string>
-    <string name="packMan">Pack-Man Courier</string>
-    <string name="packMan_awaiting_pickup">Awaiting pickup from the sender</string>
-    <string name="packMan_picked_up">Picked up by Pack-Man Courier</string>
+    <string name="packMan">Pack-Man / ASAP Couriers</string>
+    <string name="packMan_created">Created</string>
+    <string name="packMan_driver_assigned">Driver assigned</string>
     <string name="packMan_scheduled">Scheduled for delivery</string>
-    <string name="packMan_assigned_to_driver">Assigned to a driver</string>
-    <string name="packMan_delivered">Delivered to the recipient</string>
+    <string name="packMan_with_driver">Picked up by the driver</string>
+    <string name="packMan_in_transit">In transit</string>
+    <string name="packMan_at_hub">Arrived at the hub</string>
+    <string name="packMan_failed">Delivery failed</string>
+    <string name="packMan_delivered">Delivered</string>
+    <string name="packMan_returning">Return to sender</string>
+    <string name="packMan_cancelled_absent">Cancelled (nobody was there)</string>
+    <string name="packMan_cancelled">Cancelled</string>
     <string name="place">Place</string>
     <string name="plaisio">Plaisio</string>
     <string name="plaisioAiolos">Plaisio → Aiolos Courier</string>
@@ -267,6 +283,8 @@
     <string-array name="status_keywords_not_delivered" translatable="false">
         <item>being delivered</item>
         <item>παραδόθηκε σε τοπικό συνεργάτη</item>
+        <item>παραδόθηκε στη box now</item>
+        <item>παραδόθηκε στο hub</item>
         <item>to be delivered</item>
     </string-array>
     <string-array name="status_keywords_out_for_delivery" translatable="false">
@@ -294,6 +312,8 @@
         <item>ανάθεση στον οδηγό</item>
         <item>assigned to a driver</item>
         <item>ανάθεση σε οδηγό</item>
+        <item>picked up by the driver</item>
+        <item>παρελήφθη από οδηγό</item>
         <item>εκτιμώμενη παράδοση</item>
     </string-array>
     <string-array name="status_keywords_problem" translatable="false">
@@ -319,6 +339,7 @@
         <item>απώλεια</item>
         <item>δεν καταφέραμε</item>
         <item>ανεπιτυχ</item>
+        <item>αποτυχία παράδοσης</item>
         <item>απαράδοτ</item>
         <item>αδυναμία</item>
         <item>άρνηση</item>

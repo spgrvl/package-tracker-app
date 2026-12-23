@@ -6,6 +6,7 @@ Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracke
 🔎 Automatic Carrier Detection - Just enter the tracking number, the app finds the carrier
 🔗 Courier Hand-offs - Follow a parcel across couriers in one timeline, e.g. ACS → Skroutz Last Mile or a Plaisio order → its courier
 📱 Barcode Scanning - Instantly add packages by scanning tracking codes
+🏪 Show for Pickup - Show the clerk your tracking number in large digits, with a barcode and QR code
 📋 Clipboard Detection - Optionally offers to add a tracking number you copied
 🔄 Auto-Refresh - Background updates keep you informed 24/7
 🔔 Smart Notifications - Get alerted the moment your package status changes
@@ -32,7 +33,7 @@ Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracke
 • Diakinisis
 • Aiolos Courier
 • Biz Courier
-• Pack-Man Courier
+• Pack-Man / ASAP Couriers
 
 🛒 SUPPORTED STORES:
 • Plaisio

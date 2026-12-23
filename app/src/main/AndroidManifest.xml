@@ -34,6 +34,13 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.PackageTracker.NoActionBar" />
+        <!-- Portrait on phones: the whole code fits, and it doesn't turn around while shown to the clerk -->
+        <activity
+            android:name=".PickupActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:parentActivityName=".PackageDetailsActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.PackageTracker.NoActionBar" />
         <activity
             android:name=".BarcodeScanActivity"
             android:configChanges="keyboardHidden|orientation|screenSize" />

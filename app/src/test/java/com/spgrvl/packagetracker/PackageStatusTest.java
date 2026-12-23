@@ -134,11 +134,17 @@ public class PackageStatusTest {
     public void packManStatusesInBothLanguages() {
         for (String valuesDir : new String[]{"values", "values-el"}) {
             Map<String, String> packMan = StringResources.load(valuesDir).stringsWithPrefix("packMan_");
-            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_awaiting_pickup")));
-            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_picked_up")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_created")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_driver_assigned")));
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_scheduled")));
-            assertEquals(valuesDir, PackageStatus.OUT_FOR_DELIVERY, active(packMan.get("packMan_assigned_to_driver")));
+            assertEquals(valuesDir, PackageStatus.OUT_FOR_DELIVERY, active(packMan.get("packMan_with_driver")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_in_transit")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_at_hub")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_failed")));
             assertEquals(valuesDir, PackageStatus.DELIVERED, active(packMan.get("packMan_delivered")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_returning")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_cancelled_absent")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_cancelled")));
         }
     }
 
@@ -149,6 +155,8 @@ public class PackageStatusTest {
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_order_placed")));
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_ready_to_ship")));
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_order_routed")));
+            // Handed to the courier, not to the customer
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(ikea.get("ikea_handed_to_box_now")));
             assertEquals(valuesDir, PackageStatus.OUT_FOR_DELIVERY, active(ikea.get("ikea_at_store")));
             assertEquals(valuesDir, PackageStatus.DELIVERED, active(ikea.get("ikea_delivery_completed")));
             assertEquals(valuesDir, PackageStatus.DELIVERED, active(ikea.get("ikea_order_completed")));

@@ -21,6 +21,13 @@
         app:showAsAction="collapseActionView" />
 
     <item
+        android:id="@+id/pickup_button"
+        android:icon="@drawable/ic_barcode"
+        android:title="@string/show_for_pickup"
+        android:visible="false"
+        app:showAsAction="collapseActionView" />
+
+    <item
         android:id="@+id/copy_tracking_number"
         android:icon="@drawable/ic_copy"
         android:title="@string/copy_tracking_number"
