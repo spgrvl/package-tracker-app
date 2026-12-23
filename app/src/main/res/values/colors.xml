@@ -58,6 +58,9 @@
     <!-- Barcode scanner overlays (hint pill, close button) on camera preview -->
     <color name="scanner_scrim">#99000000</color>
 
+    <!-- Outlined "Mark as completed" button; darker than success_green to stay readable as text -->
+    <color name="mark_completed_button">#2E7D32</color>
+
     <!-- Details timeline connector line -->
     <color name="timeline_line">#E0E0E0</color>
 </resources>

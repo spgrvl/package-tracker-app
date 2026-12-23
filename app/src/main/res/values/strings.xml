@@ -54,6 +54,14 @@
     <string name="clipboard_pref_summary">Detect tracking number from clipboard and offer to add it</string>
     <string name="cometHellas">Comet Hellas</string>
     <string name="completed">Completed</string>
+    <string name="barcode_of">Barcode of %1$s</string>
+    <string name="close">Close</string>
+    <string name="copy_number">Copy</string>
+    <string name="pickup_hint">If the code doesn\'t scan, show the number to the clerk.</string>
+    <string name="qr_of">QR code of %1$s</string>
+    <string name="show_barcode">Show barcode</string>
+    <string name="show_for_pickup">Show for pickup</string>
+    <string name="show_qr">Show QR code</string>
     <string name="copy_tracking_number">Copy Tracking Number</string>
     <string name="courierCenter">Courier Center</string>
     <plurals name="days_count">

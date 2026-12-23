@@ -33,6 +33,7 @@ Greek Package Tracker is an Android application designed to help users track the
 - **Automatic Carrier Detection**: Just enter the tracking number, the app finds the carrier, or choose it yourself
 - **Courier Hand-offs**: Follow a parcel across carriers in one timeline, e.g. ACS → Skroutz Last Mile or a Plaisio order → its courier
 - **Barcode Scanning**: Quickly add packages by scanning tracking codes
+- **Show for Pickup**: Show the courier clerk the tracking number in large digits, with a barcode and a QR code
 - **Clipboard Detection**: Optionally offers to add a tracking number you copied
 - **Auto-Refresh**: Automatic background updates for package status
 - **Notifications**: Get notified when package status changes
@@ -83,7 +84,7 @@ Your packages stay on your device. The app has no accounts, ads or tracking of i
 - **Platform**: Android (API 24+)
 - **Language**: Java
 - **Architecture**: Native Android with SQLite database
-- **Libraries**: Jsoup, OkHttp, WorkManager, Google Mobile Vision (barcode scanning)
+- **Libraries**: Jsoup, OkHttp, WorkManager, Google Mobile Vision (barcode scanning), ZXing (barcode and QR display)
 - **Minimum Android Version**: 7.0 (API 24)
 - **Target SDK**: 37 (Android 17)
 

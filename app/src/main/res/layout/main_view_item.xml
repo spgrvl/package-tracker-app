@@ -90,11 +90,8 @@
                 android:id="@+id/trackingTv"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
-                android:ellipsize="end"
-                android:maxLines="1"
                 android:text="@string/tracking_number"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
             <!-- Last Update Info -->

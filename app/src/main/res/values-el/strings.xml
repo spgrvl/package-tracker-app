@@ -55,6 +55,14 @@
     <string name="clipboard_pref_summary">Εντοπισμός αριθμού αποστολής από το πρόχειρο της συσκευής</string>
     <string name="cometHellas">Comet Hellas</string>
     <string name="completed">Ολοκληρωμένα</string>
+    <string name="barcode_of">Barcode του αριθμού %1$s</string>
+    <string name="close">Κλείσιμο</string>
+    <string name="copy_number">Αντιγραφή</string>
+    <string name="pickup_hint">Αν ο κωδικός δεν σκανάρεται, δείξτε τον αριθμό στον υπάλληλο.</string>
+    <string name="qr_of">QR του αριθμού %1$s</string>
+    <string name="show_barcode">Εμφάνιση barcode</string>
+    <string name="show_for_pickup">Εμφάνιση για παραλαβή</string>
+    <string name="show_qr">Εμφάνιση QR</string>
     <string name="copy_tracking_number">Αντιγραφή αριθμού αποστολής</string>
     <string name="courierCenter">Courier Center</string>
     <plurals name="days_count">
@@ -218,7 +226,7 @@
     <string name="tracking_number">Αριθμός αποστολής</string>
     <string name="try_again">Δοκιμάστε ξανά</string>
     <string name="unknown">Άγνωστο</string>
-    <string name="unknown_carrier">Αγνωστος παροχος</string>
+    <string name="unknown_carrier">Άγνωστος πάροχος</string>
     <string name="updated_at">Ενημερώθηκε στις</string>
     <string name="version_pref">Έκδοση</string>
     <string name="whats_new">Τι νέο υπάρχει</string>

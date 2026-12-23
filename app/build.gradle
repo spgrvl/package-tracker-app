@@ -9,8 +9,8 @@ android {
         applicationId = "com.spgrvl.packagetracker"
         minSdk = 24
         targetSdk = 37
-        versionCode = 108
-        versionName = "2.7.2"
+        versionCode = 109
+        versionName = "2.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -111,6 +111,8 @@ dependencies {
     implementation 'org.jsoup:jsoup:1.24.1'
     // Google play services vision for barcode scanning (Note: Vision API is deprecated, consider ML Kit)
     implementation 'com.google.android.gms:play-services-vision:20.1.3'
+    // ZXing for drawing the barcode and QR of the pickup screen (the vision library only reads them)
+    implementation 'com.google.zxing:core:3.6.0'
     // OkHttp library for requests
     implementation 'com.squareup.okhttp3:okhttp:5.5.1'
     // WorkManager for managing background tasks
