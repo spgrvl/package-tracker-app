@@ -50,6 +50,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     namespace = 'com.spgrvl.packagetracker'
+    androidResources {
+        // The app's own languages, without the libraries' translations to all the others
+        localeFilters += ['en', 'el']
+    }
+    bundle {
+        language {
+            // Play would only install the phone's languages, but the app has its own language setting
+            enableSplit = false
+        }
+    }
     lint {
         // Errors that were already there when CI started running lint; new ones fail the build
         baseline = file("lint-baseline.xml")
