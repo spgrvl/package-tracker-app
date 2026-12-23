@@ -101,6 +101,7 @@
     <string name="carrier_changed_history_cleared">Ο πάροχος άλλαξε. Το παλιό ιστορικό διαγράφηκε</string>
     <string name="auto_detect">Αυτόματος εντοπισμός</string>
     <string name="carrier_chosen">%1$s (επιλεγμένος)</string>
+    <string name="pick_carrier_from_list">Επιλέξτε πάροχο από τη λίστα</string>
     <string name="elta">Ελτα</string>
     <string name="eshop">e-shop.gr</string>
     <string name="eshop_availability_check">Έλεγχος Διαθεσιμότητας Προϊόντων</string>

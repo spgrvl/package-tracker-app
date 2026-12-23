@@ -36,6 +36,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String PLACE_COL = "Place";
     public static final String DATETIME_COL = "Datetime";
 
+    private static final int RECENT_CARRIERS = 3;
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, VERSION);
     }
@@ -227,6 +229,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         db.close();
         return chosen;
+    }
+
+    /** The carriers of the newest packages, to list first when choosing one. */
+    public List<String> getRecentCarriers() {
+        List<String> carriers = new ArrayList<>();
+        for (TrackingIndexModel tracking : getAllTracking()) {
+            carriers.add(tracking.getCarrier());
+        }
+        return Carriers.recent(carriers, RECENT_CARRIERS);
     }
 
     public void setDetailsLanguage(String tracking, String language) {

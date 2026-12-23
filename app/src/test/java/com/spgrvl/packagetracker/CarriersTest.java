@@ -11,6 +11,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 public class CarriersTest {
 
@@ -56,13 +59,18 @@ public class CarriersTest {
     }
 
     @Test
-    public void pickerPositionsMapToCarriersAndBack() {
-        assertEquals(0, Carriers.pickerPosition(null));
-        assertNull(Carriers.atPickerPosition(0));
-        for (String key : Carriers.KEYS) {
-            assertEquals(key, Carriers.atPickerPosition(Carriers.pickerPosition(key)));
-        }
-        assertNull(Carriers.atPickerPosition(Carriers.KEYS.length + 1));
+    public void recentCarriersAreTheNewestOnesOnceEach() {
+        List<String> tracked = Arrays.asList(null, "elta", "acsSkroutzLastMile", "elta", "unknown", "acs", "plaisioBoxNow", "dhl");
+        assertEquals(Arrays.asList("elta", "acs", "plaisio"), Carriers.recent(tracked, 3));
+        assertEquals(Collections.emptyList(), Carriers.recent(Collections.emptyList(), 3));
+    }
+
+    @Test
+    public void recentCarriersMoveFirstWithoutLosingAny() {
+        List<String> keys = Carriers.withRecentFirst(Arrays.asList("speedex", "elta"));
+        assertEquals(Arrays.asList("speedex", "elta", "acs"), keys.subList(0, 3));
+        assertEquals(Carriers.KEYS.length, keys.size());
+        assertTrue(keys.containsAll(Arrays.asList(Carriers.KEYS)));
     }
 
     @Test
