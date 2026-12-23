@@ -154,6 +154,12 @@ final class Carriers {
         }
     }
 
+    /** The name of a tracked carrier, combined ones included, or "Unknown carrier" for null. */
+    static String displayName(Context context, String carrier) {
+        int resId = carrier == null ? 0 : context.getResources().getIdentifier(carrier, "string", context.getPackageName());
+        return context.getString(resId != 0 ? resId : R.string.unknown_carrier);
+    }
+
     /** The logo of a tracked carrier, combined ones included, or 0 when there is none. */
     static int logoResId(String carrier) {
         if (carrier == null) return 0;
