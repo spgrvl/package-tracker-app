@@ -100,6 +100,7 @@
     <string name="carrier_changed_history_cleared">Carrier changed. The old history was cleared</string>
     <string name="auto_detect">Auto-detect</string>
     <string name="carrier_chosen">%1$s (chosen)</string>
+    <string name="pick_carrier_from_list">Choose a carrier from the list</string>
     <string name="elta">Elta</string>
     <string name="eshop">e-shop.gr</string>
     <string name="eshop_availability_check">Product availability check</string>

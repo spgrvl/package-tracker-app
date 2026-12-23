@@ -24,13 +24,12 @@ import com.google.android.material.textfield.TextInputLayout;
 
 public class AddNewDialog extends AppCompatDialogFragment {
     private static final String ARG_BARCODE = "barcode";
-    private static final String STATE_CARRIER_POSITION = "carrierPosition";
+    private static final String STATE_CARRIER = "carrier";
     private EditText editTextTracking;
     private EditText editTextCustomName;
     private AddDialogListener listener;
     private DatabaseHelper databaseHelper;
-    // Picker position of the chosen carrier, 0 to auto-detect it
-    private int carrierPosition = 0;
+    private CarrierPicker carrierPicker;
 
     // Passed as an argument, since the system recreates the dialog with the no-argument
     // constructor after a configuration change such as a switch to dark mode
@@ -61,10 +60,8 @@ public class AddNewDialog extends AppCompatDialogFragment {
         if (barcode != null) {
             editTextTracking.setText(barcode);
         }
-        if (savedInstanceState != null) {
-            carrierPosition = savedInstanceState.getInt(STATE_CARRIER_POSITION);
-        }
-        Carriers.setUpPicker(view.findViewById(R.id.textInputLayout_carrier), carrierPosition, picked -> carrierPosition = picked);
+        String chosenCarrier = savedInstanceState != null ? savedInstanceState.getString(STATE_CARRIER) : null;
+        carrierPicker = new CarrierPicker(view.findViewById(R.id.textInputLayout_carrier), chosenCarrier, databaseHelper.getRecentCarriers());
 
         editTextTracking.addTextChangedListener(new TextWatcher() {
             @Override
@@ -101,11 +98,14 @@ public class AddNewDialog extends AppCompatDialogFragment {
                 trackingInputLayout.setError(getString(R.string.toast_tracking_exists));
                 return;
             }
+            if (!carrierPicker.confirm()) {
+                return;
+            }
             String customName = editTextCustomName.getText().toString();
             if (customName.isEmpty()) {
                 customName = null;
             }
-            listener.submitTracking(tracking, customName, Carriers.atPickerPosition(carrierPosition));
+            listener.submitTracking(tracking, customName, carrierPicker.chosenKey());
             dismiss();
         });
 
@@ -115,7 +115,7 @@ public class AddNewDialog extends AppCompatDialogFragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putInt(STATE_CARRIER_POSITION, carrierPosition);
+        outState.putString(STATE_CARRIER, carrierPicker.chosenKey());
     }
 
     private void applyStableWindowSize(Dialog dialog) {

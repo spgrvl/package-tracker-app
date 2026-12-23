@@ -25,12 +25,11 @@ import java.util.ArrayList;
 
 public class EditDialog extends AppCompatDialogFragment {
     private static final String ARG_TRACKING = "tracking";
-    private static final String STATE_CARRIER_POSITION = "carrierPosition";
+    private static final String STATE_CARRIER = "carrier";
     private EditText editTextTracking;
     private EditText editTextCustomName;
     private AddDialogListener listener;
-    // Picker position of the chosen carrier, 0 to auto-detect it
-    private int carrierPosition;
+    private CarrierPicker carrierPicker;
 
     // Passed as an argument, since the system recreates the dialog with the no-argument
     // constructor after a configuration change such as a switch to dark mode
@@ -65,10 +64,10 @@ public class EditDialog extends AppCompatDialogFragment {
         String dbCustomName = indexEntry.get(4);
         editTextCustomName.setText(dbCustomName != null ? dbCustomName : "");
         editTextTracking.setText(tracking);
-        carrierPosition = savedInstanceState != null
-                ? savedInstanceState.getInt(STATE_CARRIER_POSITION)
-                : Carriers.pickerPosition(databaseHelper.getChosenCarrier(tracking));
-        Carriers.setUpPicker(view.findViewById(R.id.textInputLayout_carrier), carrierPosition, picked -> carrierPosition = picked);
+        String chosenCarrier = savedInstanceState != null
+                ? savedInstanceState.getString(STATE_CARRIER)
+                : databaseHelper.getChosenCarrier(tracking);
+        carrierPicker = new CarrierPicker(view.findViewById(R.id.textInputLayout_carrier), chosenCarrier, databaseHelper.getRecentCarriers());
 
         editTextTracking.addTextChangedListener(new TextWatcher() {
             @Override
@@ -101,11 +100,14 @@ public class EditDialog extends AppCompatDialogFragment {
                 trackingInputLayout.setError(getString(R.string.toast_tracking_exists));
                 return;
             }
+            if (!carrierPicker.confirm()) {
+                return;
+            }
             String newCustomName = editTextCustomName.getText().toString();
             if (newCustomName.isEmpty()) {
                 newCustomName = null;
             }
-            listener.editTracking(tracking, newTracking, newCustomName, Carriers.atPickerPosition(carrierPosition));
+            listener.editTracking(tracking, newTracking, newCustomName, carrierPicker.chosenKey());
             dismiss();
         });
 
@@ -115,7 +117,7 @@ public class EditDialog extends AppCompatDialogFragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putInt(STATE_CARRIER_POSITION, carrierPosition);
+        outState.putString(STATE_CARRIER, carrierPicker.chosenKey());
     }
 
     private void applyStableWindowSize(Dialog dialog) {
