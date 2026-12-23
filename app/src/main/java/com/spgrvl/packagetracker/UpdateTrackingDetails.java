@@ -24,6 +24,7 @@ import org.jsoup.select.Elements;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,6 +48,7 @@ import java.util.regex.Pattern;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.FormBody;
+import okhttp3.HttpUrl;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -81,7 +83,8 @@ public class UpdateTrackingDetails {
     public static final String eshopOrderRegex = "^[0-9]{21}$";
     public static final String plaisioOrderRegex = "^[0-9]{7}$";
     public static final String bizCourierTrackingRegex = "^[A-Za-z]{3}[0-9]{8}$";
-    public static final String packManTrackingRegex = "^[A-Za-z]-[0-9]{8}$";
+    // Pack-Man's numbers, and the format ASAP Couriers gives as an example on its tracking page
+    public static final String packManTrackingRegex = "^([A-Za-z]-[0-9]{8}|[Aa][Ss][Aa][Pp]-[0-9]{8}-[0-9]{3,})$";
     // IKEA order numbers: 12 hexadecimal characters, also the length of Delatolas numbers
     public static final String ikeaOrderRegex = "^[0-9A-Fa-f]{12}$";
     public static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
@@ -624,67 +627,90 @@ public class UpdateTrackingDetails {
         return detailsList;
     }
 
+    /** Pack-Man's site now leads to ASAP Couriers, which tracks the same numbers. */
     private ArrayList<TrackingDetailsModel> trackPackMan() {
-        try {
-            // The page is only available in Greek; known statuses are translated through the
-            // packMan_* resources (kept from shrinking in res/raw/keep.xml)
-            Document doc = Jsoup.connect("https://pack-man.gr/anazitisi-apostolis.html?code=" + tracking).get();
-            Map<String, String> translations = new HashMap<>();
-            for (String[] message : PACK_MAN_MESSAGES) {
-                translations.put(message[0], context.getString(context.getResources()
-                        .getIdentifier(message[1], "string", context.getPackageName())));
+        HttpUrl url = Objects.requireNonNull(HttpUrl.parse("https://asapcouriers.gr/api/public/tracking-events.php"))
+                .newBuilder().addQueryParameter("serial", tracking).build();
+        try (Response response = new OkHttpClient().newCall(new Request.Builder().url(url).build()).execute()) {
+            if (response.isSuccessful()) {
+                // The events are only available in Greek; known statuses are translated through the
+                // packMan_* resources (kept from shrinking in res/raw/keep.xml)
+                Map<String, String> translations = new HashMap<>();
+                for (String[] message : PACK_MAN_MESSAGES) {
+                    translations.put(message[0], context.getString(context.getResources()
+                            .getIdentifier(message[1], "string", context.getPackageName())));
+                }
+                return parsePackMan(Objects.requireNonNull(response.body()).string(), translations);
             }
-            return parsePackMan(doc, translations);
         } catch (Exception e) {
             e.printStackTrace();
         }
         return new ArrayList<>();
     }
 
-    // Every status seen on Pack-Man's tracking page, with the resource that translates it
+    // The statuses of ASAP Couriers' tracking page, with the resource that translates them
     static final String[][] PACK_MAN_MESSAGES = {
-            {"Εκκρεμεί (προς Παραλαβή)", "packMan_awaiting_pickup"},
-            {"Εγινε Παραλαβή Από Pack-man Courier", "packMan_picked_up"},
-            {"Έχει δρομολογηθεί για παράδοση", "packMan_scheduled"},
-            {"Εγινε Ανάθεση σε Οδηγό", "packMan_assigned_to_driver"},
-            {"Παραδόθηκε στον Παραλήπτη", "packMan_delivered"},
+            {"Δημιουργήθηκε", "packMan_created"},
+            {"Ανατέθηκε σε οδηγό", "packMan_driver_assigned"},
+            {"Προγραμματισμένη παράδοση", "packMan_scheduled"},
+            {"Παρελήφθη από οδηγό", "packMan_with_driver"},
+            {"Σε μεταφορά", "packMan_in_transit"},
+            {"Παραδόθηκε στο Hub", "packMan_at_hub"},
+            {"Αποτυχία παράδοσης", "packMan_failed"},
+            {"Παραδόθηκε", "packMan_delivered"},
+            {"Επιστροφή στον αποστολέα", "packMan_returning"},
+            {"Ακυρώθηκε (δεν ήταν εκεί)", "packMan_cancelled_absent"},
+            {"Ακυρώθηκε", "packMan_cancelled"},
     };
 
-    // Notes that only repeat the status or name a bulk update
-    private static final Set<String> PACK_MAN_PLAIN_NOTES = new HashSet<>(Arrays.asList(
-            "Μαζική Αλλαγή", "Προγραμματισμένο για αποστολή", "Προγραμματισμένο", "Ολοκληρώθηκε"));
-
     /**
-     * Parses a Pack-Man tracking page, which lists events oldest first, into newest-first
-     * details. Events after the delivery are the sender's invoicing and are left out, so the
-     * delivery stays the latest status. Other notes become the place. Returns an empty list for
-     * unknown tracking numbers.
+     * Parses ASAP Couriers' events, newest first as the site lists them and in UTC, into details.
+     * They also name the recipient, the address and the driver, which are left out. Returns an
+     * empty list for unknown tracking numbers.
      */
-    static ArrayList<TrackingDetailsModel> parsePackMan(Document doc, Map<String, String> translations) {
+    static ArrayList<TrackingDetailsModel> parsePackMan(String json, Map<String, String> translations) throws JSONException {
         ArrayList<TrackingDetailsModel> detailsList = new ArrayList<>();
-        SimpleDateFormat inputFormatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.ENGLISH);
+        JSONArray events = new JSONObject(json).optJSONArray("events");
+        if (events == null) {
+            return detailsList;
+        }
+        SimpleDateFormat inputFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
+        inputFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
         SimpleDateFormat outputFormatter = new SimpleDateFormat(DISPLAY_DATE_FORMAT, Locale.ENGLISH);
-        for (Element event : doc.select("ol.timeline > li.tl-item")) {
-            Element status = event.selectFirst(".tl-status");
-            Element time = event.selectFirst("time[datetime]");
-            if (status == null || time == null) {
+        outputFormatter.setTimeZone(GREEK_TIME_ZONE);
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.getJSONObject(i);
+            String status = optText(event, "description").trim();
+            if (status.isEmpty()) {
                 continue;
             }
-            String datetime;
+            String datetime = optText(event, "event_datetime");
             try {
-                datetime = outputFormatter.format(Objects.requireNonNull(inputFormatter.parse(time.attr("datetime"))));
-            } catch (Exception e) {
-                datetime = time.text().replace(" · ", " ").trim();
+                datetime = outputFormatter.format(Objects.requireNonNull(inputFormatter.parse(datetime)));
+            } catch (ParseException ignored) {
+                // Shown as the site gives it
             }
-            Element note = event.selectFirst(".tl-note");
-            String place = note != null && !PACK_MAN_PLAIN_NOTES.contains(note.text().trim()) ? note.text().trim() : "";
-            detailsList.add(new TrackingDetailsModel(translate(translations, status.text().trim()), place, datetime));
-            if (event.hasClass("tl-delivered")) {
-                break;
+            detailsList.add(new TrackingDetailsModel(translate(translations, status), "", datetime));
+        }
+        return detailsList;
+    }
+
+    /**
+     * Adds the stored events from before the oldest fetched one. ASAP Couriers lists fewer events
+     * than Pack-Man did, so without them a package would seem to have no new events.
+     */
+    static ArrayList<TrackingDetailsModel> withOlderStoredDetails(List<TrackingDetailsModel> fresh, List<TrackingDetailsModel> stored) {
+        ArrayList<TrackingDetailsModel> details = new ArrayList<>(fresh);
+        if (fresh.isEmpty()) {
+            return details;
+        }
+        long oldest = displayTimeMillis(fresh.get(fresh.size() - 1).getDatetime());
+        for (TrackingDetailsModel detail : stored) {
+            if (displayTimeMillis(detail.getDatetime()) < oldest) {
+                details.add(detail);
             }
         }
-        Collections.reverse(detailsList);
-        return detailsList;
+        return details;
     }
 
     private ArrayList<TrackingDetailsModel> trackDhl() {
@@ -1079,6 +1105,14 @@ public class UpdateTrackingDetails {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether a package followed from one carrier to the next, e.g. a Plaisio order at Aiolos, only
+     * got the first one's events this time, because the second didn't answer.
+     */
+    static boolean missesSecondCarrier(String storedCarrier, String carrier) {
+        return carrier != null && !carrier.equals(storedCarrier) && carrier.equals(Carriers.chosenAs(storedCarrier));
     }
 
     /** The language details are fetched in, "el" or "en", as recorded with the saved details. */
@@ -1868,7 +1902,7 @@ public class UpdateTrackingDetails {
                         detailsList = trackBizCourier();
                         break;
                     case "packMan":
-                        detailsList = trackPackMan();
+                        detailsList = withOlderStoredDetails(trackPackMan(), databaseHelper.getTrackingDetails(tracking));
                         break;
                     case "dhl":
                         detailsList = trackDhl();
@@ -1900,6 +1934,12 @@ public class UpdateTrackingDetails {
             boolean changedDetails = rewordsStoredDetails(detailsList, storedDetails)
                     || storedLanguage != null && !storedLanguage.equals(language)
                     && translatesStoredDetails(detailsList, storedDetails);
+            // The second carrier's events stay, in the old language, until it answers again
+            String storedCarrier = databaseHelper.getIndexEntry(tracking).get(6);
+            if (carrier_count <= db_count && missesSecondCarrier(storedCarrier, carrier)) {
+                changedDetails = false;
+                carrier = storedCarrier;
+            }
 
             if (carrier_count > db_count) {
                 // updating Details table in DB

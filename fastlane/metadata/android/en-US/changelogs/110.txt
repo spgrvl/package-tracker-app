@@ -1,5 +1,0 @@
-• Pickup: tap the number on a package's page to show the clerk large digits, a barcode and a QR code
-• List: the tracking number now shows in full, on its own line
-• Carriers: type to find one in the list, with the ones you used last at the top
-• Releases: tapping a version no longer opens GitHub, so you stay in the app
-• IKEA: an order handed over to Box Now no longer shows as delivered before it reaches you

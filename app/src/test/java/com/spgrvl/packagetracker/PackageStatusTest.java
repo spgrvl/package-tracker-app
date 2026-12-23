@@ -134,11 +134,17 @@ public class PackageStatusTest {
     public void packManStatusesInBothLanguages() {
         for (String valuesDir : new String[]{"values", "values-el"}) {
             Map<String, String> packMan = StringResources.load(valuesDir).stringsWithPrefix("packMan_");
-            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_awaiting_pickup")));
-            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_picked_up")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_created")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_driver_assigned")));
             assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_scheduled")));
-            assertEquals(valuesDir, PackageStatus.OUT_FOR_DELIVERY, active(packMan.get("packMan_assigned_to_driver")));
+            assertEquals(valuesDir, PackageStatus.OUT_FOR_DELIVERY, active(packMan.get("packMan_with_driver")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_in_transit")));
+            assertEquals(valuesDir, PackageStatus.IN_TRANSIT, active(packMan.get("packMan_at_hub")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_failed")));
             assertEquals(valuesDir, PackageStatus.DELIVERED, active(packMan.get("packMan_delivered")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_returning")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_cancelled_absent")));
+            assertEquals(valuesDir, PackageStatus.ISSUE, active(packMan.get("packMan_cancelled")));
         }
     }
 

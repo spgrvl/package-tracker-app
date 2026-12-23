@@ -249,7 +249,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
                                 + "/" + tracking;
                         break;
                     case "packMan":
-                        url = "https://pack-man.gr/t/" + tracking;
+                        url = "https://asapcouriers.gr/tracking?number=" + tracking;
                         break;
                     case "dhl":
                         url = UpdateTrackingDetails.dhlTrackingUrl(tracking,

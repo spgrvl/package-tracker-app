@@ -63,7 +63,7 @@ Greek Package Tracker is an Android application designed to help users track the
 | **Diakinisis** | [diakinisis.gr](https://www.diakinisis.gr/) |
 | **Aiolos Courier** | [aioloscourier.gr](https://aioloscourier.gr/) |
 | **Biz Courier** | [bizcourier.eu](https://www.bizcourier.eu/) |
-| **Pack-Man Courier** | [pack-man.gr](https://pack-man.gr/) |
+| **Pack-Man / ASAP Couriers** | [asapcouriers.gr](https://asapcouriers.gr/) |
 
 ### Supported Stores
 

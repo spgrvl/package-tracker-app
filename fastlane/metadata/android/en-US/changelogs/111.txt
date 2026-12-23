@@ -1,0 +1,5 @@
+• Easy pickup: show the clerk your number in large digits, as a barcode or as a QR code
+• Clearer list: tracking numbers now show in full
+• Find your courier fast: type its name or pick a recent one
+• Pack-Man tracking works again
+• More accurate status for IKEA orders, and other small improvements
