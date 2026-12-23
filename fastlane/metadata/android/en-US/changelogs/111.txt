@@ -1,7 +1,5 @@
-• Pickup: tap the number on a package's page to show the clerk large digits, a barcode and a QR code
-• List: the tracking number now shows in full
-• Carriers: type to find one in the list, with recent ones at the top
-• Pack-Man: tracking works again, through ASAP Couriers
-• IKEA: an order handed over to Box Now no longer shows as delivered
-• Plaisio: history is kept if you change language while the courier is down
-• Releases: tapping a version no longer opens GitHub
+• Easy pickup: show the clerk your number in large digits, as a barcode or as a QR code
+• Clearer list: tracking numbers now show in full
+• Find your courier fast: type its name or pick a recent one
+• Pack-Man tracking works again
+• More accurate status for IKEA orders, and other small improvements
