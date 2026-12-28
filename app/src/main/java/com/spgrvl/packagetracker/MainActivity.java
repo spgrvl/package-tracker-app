@@ -176,7 +176,8 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationContainer, (v, insets) -> {
             androidx.core.graphics.Insets systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(0, 0, 0, systemBarsInsets.bottom);
-            return insets;
+            // The bottom navigation would add them again, together with the height of the keyboard
+            return WindowInsetsCompat.CONSUMED;
         });
         
         // Handle content container insets to prevent overlap
