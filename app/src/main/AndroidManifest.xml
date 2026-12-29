@@ -4,6 +4,10 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
+    <!-- The pickup screen asks for portrait, which would otherwise exclude landscape-only devices on Play -->
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
