@@ -11,6 +11,7 @@ Say goodbye to juggling multiple carrier websites and apps. Greek Package Tracke
 🔄 Auto-Refresh - Background updates keep you informed 24/7
 🔔 Smart Notifications - Get alerted the moment your package status changes
 🚦 Package status at a glance
+👆 Swipe Actions - Swipe a package left or right to mark it read, complete it, delete it and more
 📂 Package History - Keep record of your completed deliveries and search all your packages
 💾 Backup & Restore - Move your packages to a new device
 🌙 Dark Mode - Easy on your eyes, day or night
