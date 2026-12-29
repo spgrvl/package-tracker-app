@@ -1,3 +1,3 @@
-• Search results now stay visible while you type
 • Swipe a package left or right for quick actions, like marking it read, completing or deleting it
 • Choose what each swipe does in Settings
+• Search results now stay visible while you type
