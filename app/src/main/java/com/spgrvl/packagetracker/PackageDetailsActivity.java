@@ -188,7 +188,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
         } else if (itemId == R.id.pickup_button) {
             openPickup();
         } else if (itemId == R.id.copy_tracking_number) {
-            copyTracking();
+            copyTracking(this, tracking);
         } else if (itemId == R.id.open_browser_button) {
             String carrier = getCarrier();
             if (carrier != null) {
@@ -206,7 +206,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
                     case "cometHellas":
                         url = "https://www.comethellas.gr/track-n-trace/";
                         // Copy tracking number to clipboard since there is no direct url
-                        copyTracking();
+                        copyTracking(this, tracking);
                         break;
                     case "geniki":
                         url = "https://www.taxydromiki.com/track/" + tracking;
@@ -280,11 +280,11 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
         startActivity(PickupActivity.intent(this, tracking));
     }
 
-    private void copyTracking() {
-        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+    static void copyTracking(Context context, String tracking) {
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText("text", tracking);
         clipboard.setPrimaryClip(clip);
-        Toast.makeText(this, R.string.tracking_copied_clipboard, Toast.LENGTH_LONG).show();
+        Toast.makeText(context, R.string.tracking_copied_clipboard, Toast.LENGTH_LONG).show();
     }
 
     private void deleteTracking() {
@@ -400,37 +400,7 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
 
     @Override
     public void editTracking(String trackingNumber, String newTrackingNumber, String newCustomName, String newChosenCarrier) {
-
-        // remove spaces from start and end of input
-        newTrackingNumber = newTrackingNumber.trim();
-        if (newCustomName != null) {
-            newCustomName = newCustomName.trim();
-        }
-
-        // Edit database (table + index) if changed
-        if (newTrackingNumber.equals(tracking) && Objects.equals(newCustomName, customName)
-                && Objects.equals(newChosenCarrier, databaseHelper.getChosenCarrier(tracking))) {
-            Toast.makeText(PackageDetailsActivity.this, R.string.no_information_changed, Toast.LENGTH_SHORT).show();
-        } else {
-            editTrackingDb(trackingNumber, newTrackingNumber, newCustomName, newChosenCarrier);
-        }
-    }
-
-    private void editTrackingDb(String trackingNumber, String newTrackingNumber, String newCustomName, String newChosenCarrier) {
-        // A new number (not just a name or letter case change) or another chosen carrier clears
-        // the old history
-        boolean numberChanged = !trackingNumber.equalsIgnoreCase(newTrackingNumber);
-        boolean clearsHistory = databaseHelper.editClearsDetails(trackingNumber, newTrackingNumber, newChosenCarrier)
-                && databaseHelper.getTrackingDetailsCount(trackingNumber) > 0;
-        boolean updateData = databaseHelper.editTracking(trackingNumber, newTrackingNumber, newCustomName, newChosenCarrier);
-        if (updateData) {
-            if (clearsHistory) {
-                Toast.makeText(PackageDetailsActivity.this, numberChanged
-                        ? R.string.tracking_changed_history_cleared
-                        : R.string.carrier_changed_history_cleared, Toast.LENGTH_LONG).show();
-            } else {
-                Toast.makeText(PackageDetailsActivity.this, R.string.edited_successfully, Toast.LENGTH_SHORT).show();
-            }
+        if (EditDialog.save(this, databaseHelper, trackingNumber, newTrackingNumber, newCustomName, newChosenCarrier)) {
             this.tracking = newTrackingNumber;
             this.customName = newCustomName;
             showDetailsOnRecyclerView();
@@ -438,8 +408,6 @@ public class PackageDetailsActivity extends AppCompatActivity implements SwipeRe
             updateActionBarLogo();
             swipeRefreshLayout.setRefreshing(true);
             updateDetails(true);
-        } else {
-            Toast.makeText(PackageDetailsActivity.this, R.string.something_went_wrong, Toast.LENGTH_LONG).show();
         }
     }
 

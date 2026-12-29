@@ -39,4 +39,6 @@
 
     <!-- Details timeline connector line -->
     <color name="timeline_line">#2A3644</color>
+
+    <color name="snackbar_action">@color/primary_blue</color>
 </resources>

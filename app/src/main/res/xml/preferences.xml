@@ -60,6 +60,54 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/swipe_active_pref_cat"
+        app:iconSpaceReserved="false">
+        <ListPreference
+            android:defaultValue="read"
+            android:entries="@array/swipe_active_pref_entries"
+            android:entryValues="@array/swipe_active_pref_values"
+            android:key="pref_swipe_active_right"
+            android:negativeButtonText="@string/cancel"
+            android:title="@string/swipe_right_pref"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="complete"
+            android:entries="@array/swipe_active_pref_entries"
+            android:entryValues="@array/swipe_active_pref_values"
+            android:key="pref_swipe_active_left"
+            android:negativeButtonText="@string/cancel"
+            android:title="@string/swipe_left_pref"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/swipe_completed_pref_cat"
+        app:iconSpaceReserved="false">
+        <ListPreference
+            android:defaultValue="activate"
+            android:entries="@array/swipe_completed_pref_entries"
+            android:entryValues="@array/swipe_completed_pref_values"
+            android:key="pref_swipe_completed_right"
+            android:negativeButtonText="@string/cancel"
+            android:title="@string/swipe_right_pref"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="delete"
+            android:entries="@array/swipe_completed_pref_entries"
+            android:entryValues="@array/swipe_completed_pref_values"
+            android:key="pref_swipe_completed_left"
+            android:negativeButtonText="@string/cancel"
+            android:title="@string/swipe_left_pref"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/backup_restore_cat"
         app:iconSpaceReserved="false">
         <Preference
