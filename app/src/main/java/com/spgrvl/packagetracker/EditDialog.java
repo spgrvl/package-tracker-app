@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDialogFragment;
@@ -22,6 +23,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class EditDialog extends AppCompatDialogFragment {
     private static final String ARG_TRACKING = "tracking";
@@ -103,7 +105,7 @@ public class EditDialog extends AppCompatDialogFragment {
             if (!carrierPicker.confirm()) {
                 return;
             }
-            String newCustomName = editTextCustomName.getText().toString();
+            String newCustomName = editTextCustomName.getText().toString().trim();
             if (newCustomName.isEmpty()) {
                 newCustomName = null;
             }
@@ -146,6 +148,33 @@ public class EditDialog extends AppCompatDialogFragment {
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         listener = (AddDialogListener) context;
+    }
+
+    /** Saves an edit and tells the user the result. Returns whether the package changed. */
+    static boolean save(Context context, DatabaseHelper databaseHelper, String tracking, String newTracking,
+                        String newCustomName, String newChosenCarrier) {
+        if (newTracking.equals(tracking) && Objects.equals(newCustomName, databaseHelper.getIndexEntry(tracking).get(4))
+                && Objects.equals(newChosenCarrier, databaseHelper.getChosenCarrier(tracking))) {
+            Toast.makeText(context, R.string.no_information_changed, Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        // A new number (not just a name or letter case change) or another chosen carrier clears
+        // the old history
+        boolean numberChanged = !tracking.equalsIgnoreCase(newTracking);
+        boolean clearsHistory = databaseHelper.editClearsDetails(tracking, newTracking, newChosenCarrier)
+                && databaseHelper.getTrackingDetailsCount(tracking) > 0;
+        if (!databaseHelper.editTracking(tracking, newTracking, newCustomName, newChosenCarrier)) {
+            Toast.makeText(context, R.string.something_went_wrong, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        if (clearsHistory) {
+            Toast.makeText(context, numberChanged
+                    ? R.string.tracking_changed_history_cleared
+                    : R.string.carrier_changed_history_cleared, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(context, R.string.edited_successfully, Toast.LENGTH_SHORT).show();
+        }
+        return true;
     }
 
     public interface AddDialogListener {

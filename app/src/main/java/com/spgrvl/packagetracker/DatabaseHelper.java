@@ -3,6 +3,7 @@ package com.spgrvl.packagetracker;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -520,6 +521,72 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.update(INDEX_TABLE, contentValues, TRACKING_COL + " = ?", new String[]{tracking});
 
         db.close();
+    }
+
+    /** A deleted package with everything stored about it, to put it back if the user undoes it. */
+    static class DeletedPackage {
+        private final String tracking;
+        private final ContentValues indexRow;
+        private final List<TrackingDetailsModel> details;
+        // Its details table is still there, used by a package differing only in case
+        private final boolean shared;
+
+        private DeletedPackage(String tracking, ContentValues indexRow, List<TrackingDetailsModel> details, boolean shared) {
+            this.tracking = tracking;
+            this.indexRow = indexRow;
+            this.details = details;
+            this.shared = shared;
+        }
+    }
+
+    /** Deletes a package and returns it for {@link #restoreTracking}, or null if it doesn't exist. */
+    DeletedPackage deleteForUndo(String tracking) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + INDEX_TABLE + " WHERE " + TRACKING_COL + " = ?", new String[]{tracking});
+        ContentValues indexRow = null;
+        if (cursor.moveToFirst()) {
+            indexRow = new ContentValues();
+            DatabaseUtils.cursorRowToContentValues(cursor, indexRow);
+        }
+        cursor.close();
+        boolean shared = isDetailsTableShared(db, tracking);
+        db.close();
+        if (indexRow == null) {
+            return null;
+        }
+        DeletedPackage deleted = new DeletedPackage(tracking, indexRow, getTrackingDetails(tracking), shared);
+        deleteTracking(tracking);
+        return deleted;
+    }
+
+    /** Puts a deleted package back as it was. Returns false if it was added again meanwhile. */
+    boolean restoreTracking(DeletedPackage deleted) {
+        if (!deleted.shared && findTracking(deleted.tracking) != null) {
+            return false;
+        }
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            if (!deleted.shared) {
+                db.execSQL(createDetailsTable(deleted.tracking));
+                for (TrackingDetailsModel detail : deleted.details) {
+                    ContentValues contentValues = new ContentValues();
+                    contentValues.put(STATUS_COL, detail.getStatus());
+                    contentValues.put(PLACE_COL, detail.getPlace());
+                    contentValues.put(DATETIME_COL, detail.getDatetime());
+                    db.insertOrThrow(detailsTable(deleted.tracking), null, contentValues);
+                }
+            }
+            db.insertOrThrow(INDEX_TABLE, null, deleted.indexRow);
+            db.setTransactionSuccessful();
+            return true;
+        } catch (SQLException e) {
+            Log.e("SQLException", e.toString());
+            return false;
+        } finally {
+            db.endTransaction();
+            db.close();
+        }
     }
 
     public void deleteTracking(String tracking) {

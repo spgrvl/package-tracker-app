@@ -18,7 +18,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.core.widget.ImageViewCompat;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -55,6 +57,7 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         TrackingIndexModel tracking = this.listDataFiltered.get(position);
+        holder.shownTracking = tracking.getTracking();
         
         // The number is on its own line under the name, or takes the name's place. It wraps rather
         // than get cut off, so it can always be read in full
@@ -122,6 +125,8 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
         // change the font style depending on package read status
         applyReadStatus(holder, tracking);
 
+        updateAccessibilityActions(holder, tracking.isCompleted());
+
         // Called when user clicks RecyclerView items
         holder.parentView.setOnClickListener(v -> {
             if (!mainActivity.isInSelectionMode) {
@@ -133,7 +138,8 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
 
         // Called when user long clicks RecyclerView items
         holder.parentView.setOnLongClickListener(v -> {
-            mainActivity.startSelection(position, tracking.getTracking());
+            // Not the bound position, as packages above it may have been swiped away since
+            mainActivity.startSelection(holder.getBindingAdapterPosition(), tracking.getTracking());
             return true;
         });
 
@@ -195,6 +201,74 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
         mainActivity.updateToolbarText();
     }
 
+    /** Shows new data, animating the packages added and removed. */
+    void setData(List<TrackingIndexModel> newData, CharSequence constraint) {
+        List<TrackingIndexModel> before = new ArrayList<>(listDataFiltered);
+        listData = new ArrayList<>(newData);
+        listDataFiltered = filterList(constraint);
+        List<TrackingIndexModel> after = listDataFiltered;
+        DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return before.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return after.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPosition, int newPosition) {
+                return before.get(oldPosition).getTracking().equals(after.get(newPosition).getTracking());
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPosition, int newPosition) {
+                return before.get(oldPosition).toString().equals(after.get(newPosition).toString());
+            }
+        }).dispatchUpdatesTo(this);
+    }
+
+    /** The package's position in the list as shown, or -1 if it isn't there. */
+    int positionOf(String tracking) {
+        for (int i = 0; i < listDataFiltered.size(); i++) {
+            if (listDataFiltered.get(i).getTracking().equals(tracking)) {
+                return i;
+            }
+        }
+        return RecyclerView.NO_POSITION;
+    }
+
+    /** Offers the swipe actions in TalkBack's actions menu, since swipes move its focus instead. */
+    private void updateAccessibilityActions(ViewHolder holder, boolean completed) {
+        List<SwipeAction> actions = new ArrayList<>();
+        if (!mainActivity.isInSelectionMode) {
+            for (boolean right : new boolean[]{true, false}) {
+                SwipeAction action = SwipeAction.forSwipe(context, right, completed);
+                if (action != SwipeAction.NONE && !actions.contains(action)) {
+                    actions.add(action);
+                }
+            }
+        }
+        String current = actions + " " + holder.unread;
+        if (current.equals(holder.accessibilityActions)) {
+            return;
+        }
+        for (int id : holder.accessibilityActionIds) {
+            ViewCompat.removeAccessibilityAction(holder.itemView, id);
+        }
+        holder.accessibilityActionIds.clear();
+        for (SwipeAction action : actions) {
+            holder.accessibilityActionIds.add(ViewCompat.addAccessibilityAction(holder.itemView,
+                    action.label(context, holder.unread), (view, arguments) -> {
+                        mainActivity.runSwipeAction(action, holder.shownTracking);
+                        return true;
+                    }));
+        }
+        holder.accessibilityActions = current;
+    }
+
     public static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView packageName;
         final TextView tracking;
@@ -210,6 +284,13 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
         final View unreadDot;
         final View updatedLayout;
         private final View parentView;
+        // The package the card shows now, and the one it showed when it started being swiped
+        String shownTracking;
+        String swipedTracking;
+        boolean swipePastThreshold;
+        boolean unread;
+        String accessibilityActions = "";
+        final List<Integer> accessibilityActionIds = new ArrayList<>();
 
         public ViewHolder(@NonNull View view) {
             super(view);
@@ -289,6 +370,7 @@ public class CustomIndexRvAdapter extends RecyclerView.Adapter<CustomIndexRvAdap
 
     private void applyReadStatus(ViewHolder holder, TrackingIndexModel tracking) {
         boolean isUnread = databaseHelper.getUnreadStatus(tracking.getTracking());
+        holder.unread = isUnread;
         MaterialCardView card = (MaterialCardView) holder.itemView;
 
         if (isUnread) {
