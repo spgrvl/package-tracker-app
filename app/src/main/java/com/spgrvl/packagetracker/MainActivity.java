@@ -42,6 +42,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +51,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener,
-        AddNewDialog.AddDialogListener, BarcodeSelectionDialog.SingleChoiceListener {
+        AddNewDialog.AddDialogListener, EditDialog.AddDialogListener, BarcodeSelectionDialog.SingleChoiceListener {
 
     RecyclerView trackingNumbersRv;
     RecyclerView deliveredPackagesRv;
@@ -101,6 +102,9 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
             packManTrackingRegex);
     private CustomIndexRvAdapter adapter;
     private static final long RV_UPDATE_INTERVAL = 10000;
+    private static final int UNDO_DURATION = 5000;
+    private SwipeCallback activeSwipes;
+    private SwipeCallback deliveredSwipes;
     private Handler rvHandler;
     private Runnable rvRunnable;
     private SharedPreferences sharedPreferences;
@@ -150,6 +154,12 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         // Find RecyclerViews by ID
         this.trackingNumbersRv = findViewById(R.id.trackingNumbersRv);
         this.deliveredPackagesRv = findViewById(R.id.deliveredPackagesRv);
+
+        // Swiping a package runs the actions chosen in Settings
+        activeSwipes = new SwipeCallback(this, false);
+        activeSwipes.attachTo(trackingNumbersRv);
+        deliveredSwipes = new SwipeCallback(this, true);
+        deliveredSwipes.attachTo(deliveredPackagesRv);
 
         // Find SwipeRefreshLayouts by ID
         swipeRefreshLayout = findViewById(R.id.swipeRefreshMain);
@@ -204,7 +214,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         // Refresh package entries every 10 seconds
         rvHandler = new Handler(Looper.getMainLooper());
         rvRunnable = () -> {
-            if (!isInSelectionMode) {
+            if (!isInSelectionMode && !activeSwipes.isSwiping() && !deliveredSwipes.isSwiping()) {
                 if (adapter != null) {
                     adapter.notifyDataSetChanged();
                 }
@@ -252,20 +262,24 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
     private void setupSearchFocusHandling() {
         // Set up click listener on the root view to clear search focus
         findViewById(android.R.id.content).setOnClickListener(v -> {
-            if (searchEditText.hasFocus()) {
-                searchEditText.clearFocus();
-                // Hide the keyboard
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) {
-                    imm.hideSoftInputFromWindow(searchEditText.getWindowToken(), 0);
-                }
-            }
+            leaveSearchField();
         });
         
         // Prevent the search bar itself from clearing focus when clicked
         searchEditText.setOnClickListener(v -> {
             // Do nothing - let the search bar keep focus
         });
+    }
+
+    private void leaveSearchField() {
+        if (searchEditText.hasFocus()) {
+            searchEditText.clearFocus();
+            // Hide the keyboard
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(searchEditText.getWindowToken(), 0);
+            }
+        }
     }
 
     private void showTrackingOnRecyclerView() {
@@ -310,6 +324,95 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         activePackageCount = activeTracking.size();
         deliveredPackageCount = deliveredTracking.size();
         updateEmptyState();
+    }
+
+    /** Reloads both lists in place, keeping the scroll position and animating what moved. */
+    private void reloadLists() {
+        List<TrackingIndexModel> activeTracking = databaseHelper.getAllTracking(false);
+        List<TrackingIndexModel> deliveredTracking = databaseHelper.getAllTracking(true);
+        CharSequence search = searchEditText.getText();
+        adapter.setData(activeTracking, isDeliveredTabSelected() ? "" : search);
+        deliveredAdapter.setData(deliveredTracking, isDeliveredTabSelected() ? search : "");
+        activePackageCount = activeTracking.size();
+        deliveredPackageCount = deliveredTracking.size();
+        updateEmptyState();
+    }
+
+    void runSwipeAction(SwipeAction action, String tracking) {
+        // The keyboard would cover the undo message
+        leaveSearchField();
+        if (databaseHelper.findTracking(tracking) == null) {
+            // Deleted meanwhile
+            reloadLists();
+            return;
+        }
+        String customName = databaseHelper.getIndexEntry(tracking).get(4);
+        String name = customName != null && !customName.isEmpty() ? customName : tracking;
+        switch (action) {
+            case COMPLETE:
+            case ACTIVATE:
+                boolean completed = action == SwipeAction.COMPLETE;
+                databaseHelper.setCompleted(tracking, completed);
+                reloadLists();
+                showUndo(getString(completed ? R.string.swipe_completed_message : R.string.swipe_activated_message, name),
+                        tracking, () -> databaseHelper.setCompleted(tracking, !completed));
+                break;
+            case DELETE:
+                DatabaseHelper.DeletedPackage deleted = databaseHelper.deleteForUndo(tracking);
+                reloadLists();
+                if (deleted != null) {
+                    showUndo(getString(R.string.swipe_deleted_message, name), tracking, () -> {
+                        if (!databaseHelper.restoreTracking(deleted)) {
+                            Toast.makeText(this, R.string.something_went_wrong, Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+                break;
+            case READ:
+                databaseHelper.setUnreadStatus(tracking, !databaseHelper.getUnreadStatus(tracking));
+                break;
+            case PICKUP:
+                startActivity(PickupActivity.intent(this, tracking));
+                break;
+            case COPY:
+                PackageDetailsActivity.copyTracking(this, tracking);
+                break;
+            case EDIT:
+                EditDialog.newInstance(tracking).show(getSupportFragmentManager(), "Edit Tracking Dialog");
+                break;
+            case NONE:
+                break;
+        }
+        // The card returns to its place, unless the package left the list
+        int position = getCurrentAdapter().positionOf(tracking);
+        if (position != RecyclerView.NO_POSITION) {
+            getCurrentAdapter().notifyItemChanged(position);
+        }
+    }
+
+    private void showUndo(String message, String tracking, Runnable undo) {
+        Snackbar.make(findViewById(R.id.bottomNavigationContainer), message, Snackbar.LENGTH_LONG)
+                .setDuration(UNDO_DURATION)
+                .setAnchorView(R.id.bottomNavigationContainer)
+                .setActionTextColor(ContextCompat.getColor(this, R.color.snackbar_action))
+                .setAction(R.string.undo, v -> {
+                    undo.run();
+                    reloadLists();
+                    // It may be back above the packages on screen
+                    int position = getCurrentAdapter().positionOf(tracking);
+                    if (position != RecyclerView.NO_POSITION) {
+                        (isDeliveredTabSelected() ? deliveredPackagesRv : trackingNumbersRv).scrollToPosition(position);
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    public void editTracking(String tracking, String newTracking, String newCustomName, String newChosenCarrier) {
+        if (EditDialog.save(this, databaseHelper, tracking, newTracking, newCustomName, newChosenCarrier)) {
+            showTrackingOnRecyclerView();
+            updatePackage(newTracking);
+        }
     }
 
     public void addTrackingDb(String trackingNumber, String customName, String chosenCarrier) {

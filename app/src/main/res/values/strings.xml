@@ -224,6 +224,20 @@
     <string name="status_none">Status: None</string>
     <string name="status_to_clipboard">Status copied to clipboard</string>
     <string name="sure_confirmation">Are you sure?</string>
+    <string name="swipe_activate">Back to active</string>
+    <string name="swipe_activated_message">Active again: %1$s</string>
+    <string name="swipe_active_pref_cat">Swipe on active packages</string>
+    <string name="swipe_complete">Completed</string>
+    <string name="swipe_completed_message">Completed: %1$s</string>
+    <string name="swipe_completed_pref_cat">Swipe on completed packages</string>
+    <string name="swipe_copy">Copy number</string>
+    <string name="swipe_deleted_message">Deleted: %1$s</string>
+    <string name="swipe_left_pref">Swipe left</string>
+    <string name="swipe_mark_read">Mark as read</string>
+    <string name="swipe_mark_unread">Mark as unread</string>
+    <string name="swipe_none">None</string>
+    <string name="swipe_read_unread">Mark as read / unread</string>
+    <string name="swipe_right_pref">Swipe right</string>
     <string name="theme_pref">Theme</string>
     <string name="theme_pref_summary">Change app\'s theme</string>
     <string name="timestamp">Timestamp</string>
@@ -232,6 +246,7 @@
     <string name="tracking_copied_clipboard">Tracking number was copied to your clipboard</string>
     <string name="tracking_number">Tracking number</string>
     <string name="try_again">Try again</string>
+    <string name="undo">Undo</string>
     <string name="unknown">Unknown</string>
     <string name="unknown_carrier">Unknown carrier</string>
     <string name="updated_at">Updated at</string>
@@ -348,6 +363,42 @@
         <item>παράδοση στον αποστολέα</item>
         <item>shipment is on hold</item>
         <item>delivery attempted</item>
+    </string-array>
+    <string-array name="swipe_active_pref_entries" translatable="false">
+        <item>@string/swipe_read_unread</item>
+        <item>@string/swipe_complete</item>
+        <item>@string/show_for_pickup</item>
+        <item>@string/swipe_copy</item>
+        <item>@string/edit</item>
+        <item>@string/delete</item>
+        <item>@string/swipe_none</item>
+    </string-array>
+    <string-array name="swipe_active_pref_values" translatable="false">
+        <item>read</item>
+        <item>complete</item>
+        <item>pickup</item>
+        <item>copy</item>
+        <item>edit</item>
+        <item>delete</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="swipe_completed_pref_entries" translatable="false">
+        <item>@string/swipe_activate</item>
+        <item>@string/swipe_read_unread</item>
+        <item>@string/show_for_pickup</item>
+        <item>@string/swipe_copy</item>
+        <item>@string/edit</item>
+        <item>@string/delete</item>
+        <item>@string/swipe_none</item>
+    </string-array>
+    <string-array name="swipe_completed_pref_values" translatable="false">
+        <item>activate</item>
+        <item>read</item>
+        <item>pickup</item>
+        <item>copy</item>
+        <item>edit</item>
+        <item>delete</item>
+        <item>none</item>
     </string-array>
     <string-array name="theme_pref_entries">
         <item>System\'s theme</item>

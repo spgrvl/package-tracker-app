@@ -63,4 +63,15 @@
 
     <!-- Details timeline connector line -->
     <color name="timeline_line">#E0E0E0</color>
+
+    <!-- Behind a swiped package; the icon and text on them are white in both themes -->
+    <color name="swipe_complete">#2E7D32</color>
+    <color name="swipe_activate">@color/primary_blue</color>
+    <color name="swipe_pickup">@color/primary_blue</color>
+    <color name="swipe_read">#546E7A</color>
+    <color name="swipe_copy">#00796B</color>
+    <color name="swipe_edit">#6A4C93</color>
+    <color name="swipe_delete">#C62828</color>
+    <!-- "Undo", on the dark bar of the light theme; values-night has a light bar -->
+    <color name="snackbar_action">@color/accent_blue</color>
 </resources>
